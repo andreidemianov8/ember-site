@@ -501,9 +501,16 @@ function boot(cloud){
   if (FORCE_P!==null){ target=FORCE_P; prog=FORCE_P; if(hintEl) hintEl.style.opacity='0'; }
   if (reduce){ target=1; prog=1; }
 
-  let f=0, t0=performance.now(), cut=false, qaFrames=0;
+  let f=0, t0=performance.now(), cut=false, qaFrames=0, lastW=0, lastH=0;
   function tick(){
     time+=0.016;
+    // self-heal: if we booted before the tab had a size (0x0 canvas), or the window changed
+    if (innerWidth && (lastW!==innerWidth || lastH!==innerHeight)){
+      lastW=innerWidth; lastH=innerHeight;
+      camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight);
+      bgU.uRes.value.set(innerWidth,innerHeight);
+    }
     prog += (target-prog) * (reduce?1:(FORCE_P!==null?0.12:0.05));
     const g=ease3(prog);
     uniforms.uTime.value=time; uniforms.uProgress.value=g;
