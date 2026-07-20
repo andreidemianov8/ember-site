@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &mdash; a place to talk when the night is hard</title>
+<meta name="description" content="Ember is an app for the nights you feel bad and have no one to talk to. Anonymous. Join the early access list.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:#000;color:#fff;
+       font-family:Cambria,"Palatino Linotype",Georgia,"Times New Roman",serif;
+       overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  #c{position:fixed;inset:0;z-index:0;display:block}
+  header,main,.scroll{position:relative;z-index:2}
+  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;
+         align-items:center;padding:22px 30px;z-index:5}
+  .mark{font-size:15px;letter-spacing:.26em;text-transform:uppercase;text-decoration:none;color:#fff}
+  .ghost{font-size:13px;letter-spacing:.10em;text-decoration:none;color:#fff;
+         border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 16px}
+  .ghost:hover{border-color:#fff;background:rgba(0,0,0,.35)}
+  .mark,.ghost{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.9)}
+  .beat{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+        align-items:center;text-align:center;padding:96px 26px;position:relative}
+  .beat::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(62% 42% at 50% 50%,rgba(0,0,0,.80),rgba(0,0,0,.46) 46%,rgba(0,0,0,0) 76%)}
+  .beat h1,.beat h2,.beat p{max-width:760px;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.92),0 0 70px rgba(0,0,0,.75)}
+  h1{font-size:clamp(30px,5.2vw,54px);line-height:1.22;font-weight:400}
+  h2{font-size:clamp(26px,4.4vw,44px);line-height:1.25;font-weight:400}
+  .beat p{font-size:clamp(19px,2.5vw,27px);line-height:1.5}
+  .rv{opacity:0;transform:translateY(14px);transition:opacity 1.1s ease,transform 1.1s ease}
+  .rv.in{opacity:1;transform:none}
+  .scroll{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;
+          letter-spacing:.22em;color:#b9a893;transition:opacity .8s ease;
+          text-shadow:0 1px 3px rgba(0,0,0,.95)}
+  #load{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+        background:#000;color:#c58a4e;font-size:12px;letter-spacing:.28em;transition:opacity .9s ease}
+  form{margin-top:34px;width:100%;max-width:430px}
+  .row{display:flex;gap:9px}
+  input[type=email]{flex:1;min-width:0;background:rgba(0,0,0,.55);color:#fff;
+    border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:13px 15px;font-size:16px;
+    font-family:inherit}
+  input[type=email]::placeholder{color:rgba(255,255,255,.55)}
+  input[type=email]:focus{outline:none;border-color:#F2642E;background:rgba(0,0,0,.7)}
+  button{background:#F2642E;color:#fff;border:0;border-radius:6px;padding:13px 21px;
+    font-size:16px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  button:hover{background:#ff7238}
+  .agree{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:14px;
+    line-height:1.45;text-align:left;color:#e8ded4;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+  .agree input{margin-top:3px;accent-color:#F2642E}
+  .agree a{color:#fff}
+  .msg{margin-top:13px;font-size:15px;min-height:20px;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+  .note{margin-top:30px;font-size:14px;line-height:1.6;color:#cbbfb4;max-width:560px}
+  .links{margin-top:20px;font-size:14px}
+  .links a{color:#cbbfb4;margin:0 8px}
+  .links a:hover{color:#fff}
+  a{color:#fff}
+  @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <header>
+    <a class="mark" href="#top">Ember</a>
+    <a class="ghost" href="#access">Get early access</a>
+  </header>
+  <div id="load">loading</div>
+  <div class="scroll" id="hint">scroll</div>
+
+  <main id="top">
+    <section class="beat"><h1 class="rv">A place to talk when the night is hard.</h1></section>
+    <section class="beat"><p class="rv">You open Ember and start typing.</p></section>
+    <section class="beat"><p class="rv">An AI answers you right away, every night.</p></section>
+    <section class="beat"><p class="rv">If you want, it can put you in touch with someone who has felt the same.</p></section>
+    <section class="beat"><p class="rv">You stay anonymous. No one sees your name.</p></section>
+    <section class="beat"><p class="rv">Talk as long as you need. Then put the phone down and sleep.</p></section>
+
+    <section class="beat" id="access">
+      <h2 class="rv">Somewhere to go when the night gets bad.</h2>
+
+      <form id="signup" class="rv" novalidate>
+        <div class="row">
+          <input id="email" name="email" type="email" placeholder="your email" autocomplete="email" required>
+          <button type="submit">Get early access</button>
+        </div>
+        <label class="agree">
+          <input id="agree" type="checkbox" required>
+          <span>I agree to the <a href="terms.html">Terms</a> and the <a href="privacy.html">Privacy Policy</a>.</span>
+        </label>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+
+      <p class="note rv">For adults 18 and over. Ember is not an emergency service.
+      If you are in danger right now, call your local emergency number.</p>
+
+      <nav class="links rv"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></nav>
+    </section>
+  </main>
+
+<script>
+  /* ---- SET THESE TWO AND THE SIGNUP WORKS ----
+     FORM_ENDPOINT : a form URL (for example from Formspree) that receives the email.
+     CONTACT_EMAIL : the address shown on the Privacy and Terms pages. */
+  window.EMBER_CONFIG = { FORM_ENDPOINT: "", CONTACT_EMAIL: "" };
+</script>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const Q       = new URLSearchParams(location.search);
+const reduce  = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FORCE_P = Q.has('p') ? Math.max(0, Math.min(1, parseFloat(Q.get('p')))) : null;   // freeze progress for QA
+const SRC     = (Q.get('src') || '10');                                                 // source keyframe (10 = dense fal heart A)
+const loadEl  = document.getElementById('load');
+const hintEl  = document.getElementById('hint');
+
+/* ============================================================
+   STEP 1 — lift the AI frame into a coloured 3D point cloud.
+   Read the PNG's pixels, keep bright ones (brightness-weighted),
+   give each a designed depth so the flat frame gains real volume.
+   ============================================================ */
+function liftFrame(img){
+  const targetN = +(Q.get('stars')) || (matchMedia('(max-width:820px)').matches ? 22000 : 55000);
+  const SCANW = 660;                                   // downscale for a fast pixel scan
+  const scale = SCANW / img.width;
+  const w = SCANW, h = Math.round(img.height*scale);
+  const cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+  const cx = cv.getContext('2d', {willReadFrequently:true});
+  cx.drawImage(img, 0, 0, w, h);
+  const px = cx.getImageData(0,0,w,h).data;
+
+  // pass A: collect bright candidates + their colour + luminance weight
+  const CX=[], CY=[], CR=[], CG=[], CB=[], CW=[]; let sumW=0;
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++){
+    const i=(y*w+x)*4, r=px[i], g=px[i+1], b=px[i+2];
+    const lum = 0.299*r + 0.587*g + 0.114*b;
+    if (lum < 30) continue;                            // drop the black background
+    const wgt = Math.pow(lum/255, 0.75);
+    CX.push(x); CY.push(y); CR.push(r); CG.push(g); CB.push(b); CW.push(wgt); sumW += wgt;
+  }
+
+  // pass B: brightness-weighted keep down to ~targetN
+  const keepP = targetN / sumW;
+  let kx=[], ky=[], kr=[], kg=[], kb=[];
+  for (let i=0;i<CX.length;i++){
+    if (Math.random() < CW[i]*keepP){
+      kx.push(CX[i]); ky.push(CY[i]); kr.push(CR[i]); kg.push(CG[i]); kb.push(CB[i]);
+    }
+  }
+  const N = kx.length;
+
+  // centroid + radius (centre the heart, normalise by half-height)
+  let mx=0, my=0; for (let i=0;i<N;i++){ mx+=kx[i]; my+=ky[i]; } mx/=N; my/=N;
+  const half = h/2;
+  let maxR=0.0001;
+  const nx=new Float32Array(N), ny=new Float32Array(N), rr=new Float32Array(N);
+  for (let i=0;i<N;i++){
+    nx[i] = (kx[i]-mx)/half;                           // +x right
+    ny[i] = -(ky[i]-my)/half;                          // +y up (flip image y)
+    const rad = Math.hypot(nx[i], ny[i]); rr[i]=rad; if (rad>maxR) maxR=rad;
+  }
+  return { N, nx, ny, rr, maxR, kr, kg, kb };
+}
+
+function boot(cloud){
+  loadEl.style.opacity = '0'; setTimeout(()=>loadEl.remove(), 900);
+
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('c'), antialias:true, alpha:false, powerPreference:'high-performance', preserveDrawingBuffer:true }); }
+  catch(e){ loadEl.textContent='WebGL unavailable'; return; }
+
+  const lowEnd = (navigator.deviceMemory!==undefined && navigator.deviceMemory<=4);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lowEnd?1.2:1.5));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x000000, 1);
+  renderer.toneMapping = THREE.ReinhardToneMapping;     // hue-preserving roll-off (ACES skews bright yellow->green)
+  renderer.toneMappingExposure = 1.10;
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0, 0.05, 4.6);
+  const group  = new THREE.Group(); scene.add(group);
+
+  // AI starry-sky backdrop — cover-fit full-screen quad so stars stay ROUND (no stretch) + gentle parallax
+  const bgU = { uSky:{value:null}, uRes:{value:new THREE.Vector2(innerWidth,innerHeight)},
+                uImgAspect:{value:1.0}, uMouse2:{value:new THREE.Vector2(0,0)}, uInt:{value:0.92} };
+  new THREE.TextureLoader().load('assets/sky.jpg', tex=>{
+    tex.colorSpace = THREE.SRGBColorSpace;
+    bgU.uSky.value = tex;
+    bgU.uImgAspect.value = (tex.image.width||1)/(tex.image.height||1);
+  });
+  const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.ShaderMaterial({
+    uniforms: bgU, depthTest:false, depthWrite:false,
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy, 0.9999, 1.0); }`,
+    fragmentShader:`uniform sampler2D uSky; uniform vec2 uRes,uMouse2; uniform float uImgAspect,uInt; varying vec2 vUv;
+      void main(){
+        float va = uRes.x/max(uRes.y,1.0);
+        vec2 uv = vUv;
+        if(va > uImgAspect) uv.y=(uv.y-0.5)*(uImgAspect/va)+0.5;   // cover-fit: crop, never stretch -> round stars
+        else                uv.x=(uv.x-0.5)*(va/uImgAspect)+0.5;
+        uv = (uv-0.5)*0.94 + 0.5;                                   // inward zoom leaves a 3% margin...
+        uv += uMouse2*0.012;                                        // ...so parallax NEVER samples past the edge
+        gl_FragColor = vec4(texture2D(uSky, uv).rgb * uInt, 1.0);   // no clamp -> no smeared edge streaks
+      }`
+  }));
+  bgMesh.frustumCulled=false; bgMesh.renderOrder=-10; scene.add(bgMesh);
+
+  const uniforms = {
+    uTime:{value:0}, uProgress:{value:0}, uBeat:{value:0}, uIntro:{value:0},
+    uPixelRatio:{value:renderer.getPixelRatio()}, uMouse:{value:new THREE.Vector2(9,9)}
+  };
+
+  /* ---- build particle buffers from the lifted cloud ---- */
+  const N   = cloud.N;
+  const WS  = 1.62;                                    // world scale of the heart
+  const ZT  = 0.17;                                    // designed slab thickness (depth) — shallow so the heart reads crisp
+  const CH  = 26;                                      // shard count for the "broken" pose
+  const aHome=new Float32Array(N*3), aBroken=new Float32Array(N*3), aColor=new Float32Array(N*3);
+  const aSize=new Float32Array(N), aSeed=new Float32Array(N), aDelay=new Float32Array(N), aTier=new Float32Array(N);
+
+  // random seal order — shards lock home one after another, spread WIDE so you watch them arrive
+  const order=[...Array(CH).keys()];
+  for (let i=CH-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [order[i],order[j]]=[order[j],order[i]]; }
+  const fragOf = new Uint8Array(N);
+  const fcx=new Float32Array(CH), fcy=new Float32Array(CH), fcz=new Float32Array(CH), fcn=new Float32Array(CH);
+
+  // PASS 1 — home positions (lifted from the frame) + colour + size
+  for (let i=0;i<N;i++){
+    const i3=i*3;
+    const hx = cloud.nx[i]*WS, hy = cloud.ny[i]*WS;
+    const rN  = cloud.rr[i]/cloud.maxR;
+    const zMag = ZT * Math.sqrt(Math.max(0, 1 - rN*rN)) * (0.4 + 0.6*Math.random());  // shallow lens: thick centre, thin rim
+    const hz  = (Math.random()<0.5?-1:1) * zMag;
+    aHome[i3]=hx; aHome[i3+1]=hy; aHome[i3+2]=hz;
+    aColor[i3]   = Math.pow(cloud.kr[i]/255, 1.6)*1.15;
+    aColor[i3+1] = Math.pow(cloud.kg[i]/255, 1.7)*1.05;
+    aColor[i3+2] = Math.pow(cloud.kb[i]/255, 1.9);
+    aSeed[i]=Math.random();
+    const tr=Math.random(); const tier = tr<0.08?2:(tr<0.40?1:0);   // hero / mid / dust
+    aTier[i]=tier;
+    aSize[i]=(tier===2?0.090:tier===1?0.052:0.034)*(0.8+Math.random()*0.5);
+  }
+
+  // IRREGULAR shards: scatter CH seeds across the heart, assign each particle to its NEAREST seed.
+  // Voronoi cells = jagged puzzle pieces (NOT even pie wedges).
+  const sX=new Float32Array(CH), sY=new Float32Array(CH);
+  for (let c=0;c<CH;c++){ const k=(Math.random()*N)|0; sX[c]=aHome[k*3]; sY[c]=aHome[k*3+1]; }
+  for (let i=0;i<N;i++){
+    const hx=aHome[i*3], hy=aHome[i*3+1];
+    let best=0, bd=1e9;
+    for (let c=0;c<CH;c++){ const dx=hx-sX[c], dy=hy-sY[c], d=dx*dx+dy*dy; if(d<bd){bd=d;best=c;} }
+    fragOf[i]=best; fcx[best]+=hx; fcy[best]+=hy; fcz[best]+=aHome[i*3+2]; fcn[best]++;
+    aDelay[i]=order[best]/CH*0.36;                                  // wide stagger — pieces arrive one by one
+  }
+  for (let c=0;c<CH;c++){ const n=fcn[c]||1; fcx[c]/=n; fcy[c]/=n; fcz[c]/=n; }
+
+  // per-shard broken transform: a VARIED throw (mostly random direction, slight outward bias) + strong tumble.
+  // Not all-radial-inward, so reassembly reads as scattered pieces converging — not a pie closing.
+  const foX=new Float32Array(CH), foY=new Float32Array(CH), foZ=new Float32Array(CH), frot=new Float32Array(CH);
+  for (let c=0;c<CH;c++){
+    let dl=Math.hypot(fcx[c],fcy[c])||1; const ox=fcx[c]/dl, oy=fcy[c]/dl;   // outward unit
+    const th=Math.random()*6.2832, dist=0.09+Math.random()*0.26, bias=0.45;  // random dir mixed with a little outward
+    foX[c]=(Math.cos(th)*(1.0-bias) + ox*bias) * dist;
+    foY[c]=(Math.sin(th)*(1.0-bias) + oy*bias) * dist;
+    foZ[c]=(Math.random()-0.5)*0.55;                                         // depth tumble
+    frot[c]=(Math.random()-0.5)*1.1;                                         // per-shard spin (un-spins into place)
+  }
+
+  // PASS 2 — broken pose: each shard rigidly spun about its own centroid, then thrown (irregular, varied, tumbling)
+  for (let i=0;i<N;i++){
+    const i3=i*3, c=fragOf[i];
+    const rx=aHome[i3]-fcx[c], ry=aHome[i3+1]-fcy[c];
+    const ca=Math.cos(frot[c]), sa=Math.sin(frot[c]);
+    aBroken[i3]   = fcx[c] + (rx*ca-ry*sa) + foX[c];
+    aBroken[i3+1] = fcy[c] + (rx*sa+ry*ca) + foY[c];
+    aBroken[i3+2] = aHome[i3+2] + foZ[c];
+  }
+
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(aHome.slice(),3));
+  geo.setAttribute('aHome',   new THREE.BufferAttribute(aHome,3));
+  geo.setAttribute('aBroken', new THREE.BufferAttribute(aBroken,3));
+  geo.setAttribute('aColor',  new THREE.BufferAttribute(aColor,3));
+  geo.setAttribute('aSize',   new THREE.BufferAttribute(aSize,1));
+  geo.setAttribute('aSeed',   new THREE.BufferAttribute(aSeed,1));
+  geo.setAttribute('aDelay',  new THREE.BufferAttribute(aDelay,1));
+  geo.setAttribute('aTier',   new THREE.BufferAttribute(aTier,1));
+
+  const mat=new THREE.ShaderMaterial({
+    uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`
+      attribute vec3 aHome, aBroken, aColor;
+      attribute float aSize, aSeed, aDelay, aTier;
+      uniform float uTime, uProgress, uBeat, uIntro, uPixelRatio;
+      uniform vec2 uMouse;
+      varying vec3 vColor; varying float vHeat, vSettle, vFlight, vMolten, vTier, vProx, vSeed;
+      float ease(float x){ return x*x*(3.0-2.0*x); }
+      vec3 nz3(vec3 p,float t){
+        return vec3(sin(p.y*3.1+p.z*1.7+t*0.6), sin(p.z*2.3+p.x*1.3+t*0.5), sin(p.x*2.9+p.y*2.1+t*0.7));
+      }
+      void main(){
+        float t = ease(clamp((uProgress - aDelay)/0.28, 0.0, 1.0));   // absorb spans scroll 0..0.64
+        float molten = smoothstep(0.66, 1.0, uProgress);              // melt spans scroll 0.66..1.0 (watchable)
+        vSettle=t; vFlight=t*(1.0-t)*4.0; vMolten=molten; vTier=aTier*0.5; vSeed=aSeed;
+
+        // broken pose breathes/drifts slightly in the dark
+        vec3 bp = aBroken;
+        bp += 0.035*vec3(sin(uTime*0.30+aSeed*20.0), sin(uTime*0.26+aSeed*33.0), cos(uTime*0.28+aSeed*45.0));
+
+        vec3 p = mix(bp, aHome, t);
+        p += nz3(aHome*1.4 + aSeed*7.0, uTime) * vFlight * 0.06;        // graceful flight arc, no dead-straight lines
+        vec3 settled = aHome + nz3(aHome*2.0 + aSeed*13.0, uTime)*0.018;
+        p = mix(p, settled, t);
+        p = mix(p, p*0.92, molten*0.55);                                // gentle draw-in — stays open + sparse
+        p *= 1.0 + uBeat*0.012*molten;                                  // heartbeat swell (subtle)
+
+        vHeat = clamp(0.30 + (1.0-clamp(length(aHome)/2.2,0.0,1.0))*0.5 + molten*0.4, 0.0, 1.0);
+
+        vec4 mv = modelViewMatrix * vec4(p,1.0);
+        vec4 clip = projectionMatrix*mv;
+        vec2 ndc = clip.xy / clip.w;
+        vProx = (1.0 - smoothstep(0.0, 0.5, distance(ndc, uMouse))) * vSettle;
+
+        float sz = aSize * (1.0 + vFlight*0.5) * (1.0 + molten*1.0) * (1.0 + vProx*0.5) * (1.0 + uBeat*0.035*molten);
+        gl_PointSize = clamp(sz * uPixelRatio * (300.0/max(-mv.z,0.2)), 0.0, 70.0);
+        gl_Position = clip;
+        vColor = aColor;
+      }`,
+    fragmentShader:`
+      uniform float uTime, uIntro, uBeat;
+      varying vec3 vColor; varying float vHeat, vSettle, vFlight, vMolten, vTier, vProx, vSeed;
+      void main(){
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv); if (d>0.5) discard;
+        float core = 1.0 - smoothstep(0.0, 0.16, d);
+        float halo = pow(1.0 - smoothstep(0.0, 0.5, d), 2.4);
+        vec2 an = abs(uv);
+        float spike = (1.0/(1.0+70.0*an.y) + 1.0/(1.0+70.0*an.x)) * smoothstep(0.5,0.0,d);
+        float shape = core*1.25 + halo*0.55 + spike*(0.08 + vTier*0.5);
+        shape = mix(shape, core*0.45 + halo*1.15, vMolten);  // keep some ember definition -> reads sparse, not mush
+
+        // colour: Andrei's frame pixel -> warms to deep AMBER-orange as it fuses (red-heavy so it never reads green)
+        vec3 gold = vec3(1.0, 0.70, 0.36);
+        vec3 col  = mix(vColor, gold, clamp(vSettle*0.24 + vMolten*0.92 + vProx*0.25, 0.0, 1.0));
+        col += vec3(1.0, 0.85, 0.60) * core * (0.12 + vTier*0.30 + vMolten*0.20);   // warm white-hot centre
+        float flick = 1.0 + vMolten*(0.13*uBeat + 0.035*sin(uTime*3.0 + vSeed*30.0)); // gentle flicker, same heartbeat
+
+        float tw = 0.88 + 0.12*sin(uTime*(0.35+(1.0-vTier)*1.0) + vSeed*40.0);   // gentle, slow twinkle
+        float bright = shape * tw * flick * (0.56 + 0.36*vSettle) * (0.42 + vTier*0.85)
+                     * (1.0 + vFlight*0.40 + vMolten*0.35 + vProx*0.5);
+        gl_FragColor = vec4(col, clamp(bright,0.0,1.0) * mix(0.50, 0.20, vMolten) * uIntro);
+      }`
+  });
+  const points=new THREE.Points(geo, mat);
+  points.renderOrder=2; group.add(points);
+
+  /* ---- molten under-glow: a soft radial disc that blooms in at the end,
+          giving frame-06's SOLID white-gold body beneath the particles ---- */
+  const glowMat=new THREE.ShaderMaterial({
+    uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`
+      uniform float uProgress, uBeat, uTime;
+      varying vec2 vUv;
+      void main(){
+        float molten = smoothstep(0.66, 1.0, uProgress);
+        float r = length(vUv-0.5)*2.0;
+        float g = pow(1.0 - smoothstep(0.0, 1.0, r), 2.2);
+        float a = g * molten * (0.11 + uBeat*0.05) * (0.97+0.03*sin(uTime*0.9));
+        gl_FragColor = vec4(vec3(1.0,0.80,0.48)*g, a);
+      }`
+  });
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.4), glowMat);
+  glow.position.z=-0.15; glow.renderOrder=1; group.add(glow);
+
+  /* ---- ambient flying embers: warm sparks drifting + rising through the scene (round, twinkling) ---- */
+  const EU = lowEnd?420:1100;
+  const eP=new Float32Array(EU*3), eS=new Float32Array(EU), eSp=new Float32Array(EU);
+  for (let i=0;i<EU;i++){
+    eP[i*3]=(Math.random()-0.5)*9.0; eP[i*3+1]=(Math.random()-0.5)*7.0; eP[i*3+2]=2.0-Math.random()*8.0;
+    eS[i]=Math.random(); eSp[i]=0.3+Math.random()*0.9;
+  }
+  const eGeo=new THREE.BufferGeometry();
+  eGeo.setAttribute('position', new THREE.BufferAttribute(eP,3));
+  eGeo.setAttribute('aSeed', new THREE.BufferAttribute(eS,1));
+  eGeo.setAttribute('aSpd',  new THREE.BufferAttribute(eSp,1));
+  const eMat=new THREE.ShaderMaterial({
+    uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float aSeed,aSpd; uniform float uTime,uPixelRatio,uProgress; varying float vS,vB;
+      void main(){
+        vS=aSeed;
+        vec3 p=position;
+        float rise = mod(uTime*aSpd*0.35 + aSeed*10.0, 8.0);        // continuous rise + wrap = flying embers
+        p.y += rise - 4.0 + uProgress*1.2;                          // lift more as it ignites
+        p.x += sin(uTime*0.4*aSpd + aSeed*30.0)*0.5;                // lateral drift
+        p.z += cos(uTime*0.3*aSpd + aSeed*22.0)*0.4;
+        vB = 0.78 + 0.22*sin(uTime*(0.4+aSpd*0.8)+aSeed*40.0);      // gentle, slow twinkle
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_PointSize=clamp((0.02+aSeed*0.05)*uPixelRatio*(300.0/max(-mv.z,0.2)),0.0,20.0);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`uniform float uProgress; varying float vS,vB;
+      void main(){ vec2 uv=gl_PointCoord-0.5; float d=length(uv); if(d>0.5) discard;
+        float glow=pow(1.0-smoothstep(0.0,0.5,d),2.0);
+        vec3 c=mix(vec3(1.0,0.55,0.22), vec3(1.0,0.82,0.5), vS);    // warm ember tones
+        gl_FragColor=vec4(c, glow*vB*(0.10+0.12*uProgress)); }`
+  });
+  scene.add(new THREE.Points(eGeo,eMat));
+
+  /* ---- cursor tail: a comet-trail of warm embers that follows the cursor and fades ---- */
+  const TN=200;
+  const tP=new Float32Array(TN*3), tL=new Float32Array(TN), tSd=new Float32Array(TN), tV=new Float32Array(TN*3);
+  let tW=0, lastEX=0, lastEY=0, hasMouse=false;
+  for(let i=0;i<TN;i++) tSd[i]=Math.random();
+  const tGeo=new THREE.BufferGeometry();
+  tGeo.setAttribute('position', new THREE.BufferAttribute(tP,3));
+  tGeo.setAttribute('aLife', new THREE.BufferAttribute(tL,1));
+  tGeo.setAttribute('aSeed', new THREE.BufferAttribute(tSd,1));
+  const tMat=new THREE.ShaderMaterial({
+    uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float aLife,aSeed; uniform float uPixelRatio; varying float vL,vS;
+      void main(){ vL=aLife; vS=aSeed;
+        vec4 mv=modelViewMatrix*vec4(position,1.0);
+        gl_PointSize=clamp((0.014+aLife*0.055)*uPixelRatio*(300.0/max(-mv.z,0.2)),0.0,22.0);
+        gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`varying float vL,vS;
+      void main(){ vec2 uv=gl_PointCoord-0.5; float d=length(uv); if(d>0.5) discard;
+        float glow=pow(1.0-smoothstep(0.0,0.5,d),2.6);               // soft smudge, no hard core -> sits IN the background
+        vec3 c=mix(vec3(0.42,0.34,0.50), vec3(1.0,0.74,0.42), vL);   // fades to dusky violet, melting into the sky
+        gl_FragColor=vec4(c, glow*0.30*vL*vL); }`
+  });
+  const tPts=new THREE.Points(tGeo,tMat); tPts.frustumCulled=false; scene.add(tPts);
+  const _cw=new THREE.Vector3();
+  function cursorWorld(){
+    _cw.set(mtx,mty,0.5).unproject(camera); _cw.sub(camera.position).normalize();
+    const dist=-camera.position.z/_cw.z;
+    return [camera.position.x+_cw.x*dist, camera.position.y+_cw.y*dist];
+  }
+  function updateTail(){
+    if (hasMouse){
+      const moved=Math.hypot(mtx-lastEX, mty-lastEY);
+      if (moved>0.006 && moved<0.6){
+        const w=cursorWorld(), n=Math.min(5,1+Math.floor(moved*30));
+        for(let k=0;k<n;k++){ const i=tW; tW=(tW+1)%TN;
+          tP[i*3]=w[0]+(Math.random()-0.5)*0.06; tP[i*3+1]=w[1]+(Math.random()-0.5)*0.06; tP[i*3+2]=(Math.random()-0.5)*0.12;
+          tV[i*3]=(Math.random()-0.5)*0.008; tV[i*3+1]=0.002+Math.random()*0.006; tV[i*3+2]=(Math.random()-0.5)*0.006;
+          tL[i]=1.0; }
+      }
+      lastEX=mtx; lastEY=mty;
+    }
+    for(let i=0;i<TN;i++){ if(tL[i]>0.0){
+      tP[i*3]+=tV[i*3]; tP[i*3+1]+=tV[i*3+1]; tP[i*3+2]+=tV[i*3+2];
+      tV[i*3]*=0.95; tV[i*3+1]=tV[i*3+1]*0.96+0.0005; tV[i*3+2]*=0.95;
+      tL[i]-=0.013; } }
+    tGeo.attributes.position.needsUpdate=true; tGeo.attributes.aLife.needsUpdate=true;
+  }
+
+  /* ---- POST: bloom (the molten glow) + subtle film grain ---- */
+  const composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.5, 0.55, 0.15);
+  composer.addPass(bloom);
+  const film=new ShaderPass({
+    uniforms:{ tDiffuse:{value:null}, uT:{value:0} },
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform sampler2D tDiffuse; uniform float uT; varying vec2 vUv;
+      void main(){ vec2 c=vUv-0.5; float r=length(c);
+        vec3 col=texture2D(tDiffuse,vUv).rgb;
+        col*=mix(0.72,1.0,1.0-smoothstep(0.35,0.98,r));               // vignette
+        float g=fract(sin(dot(vUv*vec2(1920.,1080.)+uT*61.7, vec2(12.9898,78.233)))*43758.5453);
+        col+=(g-0.5)*0.02;
+        col*=vec3(1.045, 0.975, 0.95);                                // gentle warm grade — kills green, keeps sky blue
+        gl_FragColor=vec4(col,1.0); }`
+  });
+  composer.addPass(film); composer.addPass(new OutputPass());
+
+  /* ============================================================
+     CHOREOGRAPHY — trailing scroll scrub, cursor parallax, beat
+     ============================================================ */
+  let target=0, prog=0, time=0, mtx=0, mty=0, mx=0, my=0, beat=0;
+  const ease3=x=>x*x*(3-2*x);
+  function onScroll(){ const vh=innerHeight; target=Math.min(Math.max(scrollY/(vh*5.2),0),1);
+    if (scrollY>40 && hintEl){ hintEl.style.opacity='0'; } }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  addEventListener('mousemove', e=>{ mtx=(e.clientX/innerWidth)*2-1; mty=-((e.clientY/innerHeight)*2-1);
+    uniforms.uMouse.value.set(mtx,mty); hasMouse=true; });
+  addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); bgU.uRes.value.set(innerWidth,innerHeight); });
+  if (FORCE_P!==null){ target=FORCE_P; prog=FORCE_P; if(hintEl) hintEl.style.opacity='0'; }
+  if (reduce){ target=1; prog=1; }
+
+  let f=0, t0=performance.now(), cut=false, qaFrames=0;
+  function tick(){
+    time+=0.016;
+    prog += (target-prog) * (reduce?1:(FORCE_P!==null?0.12:0.05));
+    const g=ease3(prog);
+    uniforms.uTime.value=time; uniforms.uProgress.value=g;
+    const it=Math.min(1,time/2.4); uniforms.uIntro.value=(reduce||FORCE_P!==null)?1:it*it*(3-2*it);
+    mx+=(mtx-mx)*0.05; my+=(mty-my)*0.05;
+    bgU.uMouse2.value.set(mx,my); if(!reduce) updateTail();
+
+    // heartbeat once mostly formed
+    const gate=ease3(Math.min(Math.max((g-0.72)/0.28,0),1));
+    beat+=0.016*(62/60); const bp=beat%1;                 // ~62 bpm — a natural resting pulse
+    const lub=Math.exp(-Math.pow((bp-0.10)/0.05,2)), dub=0.55*Math.exp(-Math.pow((bp-0.30)/0.06,2));
+    uniforms.uBeat.value=(lub+dub)*gate*(reduce?0:1);
+
+    const molt = Math.max(0,(g-0.66)/0.34);
+    // ONE rhythm: the heartbeat drives flicker, bloom and glow together (no competing oscillators)
+    bloom.strength = 0.32 + g*0.30 + uniforms.uBeat.value*(0.04 + molt*0.10);
+    film.uniforms.uT.value = reduce?0:time;
+
+    // cursor parallax + gentle idle sway (calms as it forms)
+    const sway=1.0-g*0.55;
+    group.rotation.y = Math.sin(time*0.15)*0.22*sway + mx*0.6;
+    group.rotation.x = -my*0.4 + Math.sin(time*0.12)*0.05*sway;
+    glow.rotation.set(-group.rotation.x, -group.rotation.y, 0);   // keep under-glow facing camera
+
+    // slow cinematic push-in as it assembles
+    const cz=4.6 - g*0.7;
+    camera.position.z += (cz-camera.position.z)*0.05;
+    camera.lookAt(0,0,0);
+
+    if(!reduce){ f++; if(f>=30){ const now=performance.now(); const fps=30000/(now-t0); t0=now; f=0;
+      if(!cut && fps<45){ cut=true; renderer.setPixelRatio(Math.min(devicePixelRatio,1)); uniforms.uPixelRatio.value=renderer.getPixelRatio(); composer.setSize(innerWidth,innerHeight); } } }
+    composer.render();
+    if (FORCE_P!==null && ++qaFrames>48) return;   // QA freeze: stop the loop so the page goes idle (screenshottable)
+    requestAnimationFrame(tick);
+  }
+  tick();
+  window.__starheart={uniforms, bgU, composer, render:()=>composer.render(), setP:v=>{target=Math.max(0,Math.min(1,v));}};   // QA hook
+}
+
+/* ---- load the source keyframe, then lift + boot ---- */
+const img=new Image();
+img.onload = ()=>{ try{ boot(liftFrame(img)); }catch(e){ loadEl.textContent='error: '+e.message; console.error(e); } };
+img.onerror= ()=>{ loadEl.textContent='could not load frames/'+SRC+'.png'; };
+img.src = 'assets/heart.png';
+</script>
+
+<script>
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) { if (en.isIntersecting) en.target.classList.add('in'); });
+  }, { threshold: .25 });
+  document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+
+  var f = document.getElementById('signup'),
+      em = document.getElementById('email'),
+      ag = document.getElementById('agree'),
+      msg = document.getElementById('msg');
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = (em.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { msg.textContent = 'Please enter a valid email.'; return; }
+    if (!ag.checked) { msg.textContent = 'Please agree to the Terms and Privacy Policy.'; return; }
+    var url = (window.EMBER_CONFIG || {}).FORM_ENDPOINT;
+    if (!url) { msg.textContent = 'Signup is not connected yet. Please check back soon.'; return; }
+    msg.textContent = 'Sending...';
+    fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
+      .then(function (r) {
+        msg.textContent = r.ok
+          ? 'Thank you. We will email you when early access opens.'
+          : 'Something went wrong. Please try again later.';
+        if (r.ok) f.reset();
+      })
+      .catch(function () { msg.textContent = 'Something went wrong. Please try again later.'; });
+  });
+</script>
+</body>
+</html>
