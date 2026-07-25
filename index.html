@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ember — real connection, no profiles required</title>
-<meta name="description" content="Ember is a calm, anonymous place to say what's really going on and find people who understand. No photos, no swiping, no audience. Join the early access list.">
-<meta property="og:title" content="Ember — real connection, no profiles required">
+<title>Ember — say the thing you haven't said out loud</title>
+<meta name="description" content="Ember is a calm, anonymous place to be heard and to find people who understand what you're going through. No photos, no swiping, no audience. Join the early access list.">
+<meta property="og:title" content="Ember — say the thing you haven't said out loud">
 <meta property="og:description" content="A calm, anonymous place to be heard. Talk to a private companion, share an honest card, and connect with people who get it — no profiles, ever.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#15100c">
@@ -231,6 +231,7 @@
   .sec{padding:104px 0}
   .kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--ember);margin-bottom:18px}
   .sec h2{font-size:clamp(1.95rem,3.6vw,2.85rem);letter-spacing:-.01em}
+  .sec-sub{margin-top:14px;font-size:1.12rem;color:var(--muted);max-width:34em}
 
   /* problem */
   .problem{padding:110px 0 96px;text-align:center}
@@ -266,10 +267,17 @@
     .step:nth-child(even) .shot{order:2}
   }
 
-  /* board wall */
-  .wall{columns:2;column-gap:24px;max-width:920px;margin:64px auto 0}
+  /* board wall — horizontal snap scroller */
+  .wall{
+    display:flex;gap:20px;max-width:920px;margin:48px auto 0;padding:4px 4px 16px;
+    overflow-x:auto;scroll-snap-type:x mandatory;
+    scrollbar-width:thin;scrollbar-color:var(--bg3) transparent;
+  }
+  .wall::-webkit-scrollbar{height:6px}
+  .wall::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:99px}
+  .wall::-webkit-scrollbar-track{background:transparent}
   .wcard{
-    break-inside:avoid;margin-bottom:24px;background:var(--bg1);
+    flex:0 0 min(320px,82vw);scroll-snap-align:start;background:var(--bg1);
     border:1px solid var(--line-soft);border-radius:var(--r-card);padding:26px 28px;
   }
   .wcard .cat{display:inline-block;border:1px solid rgba(242,153,74,.4);color:var(--ember);
@@ -278,9 +286,8 @@
   .wcard p{font-size:15.5px;color:var(--body)}
   .wcard .intent{display:inline-block;margin-top:16px;font-size:12.5px;color:#eec08c;
     border:1px solid rgba(242,153,74,.3);border-radius:999px;padding:5px 13px}
-  .wall-note{max-width:920px;margin:26px auto 0;font-size:14px;color:var(--muted);text-align:center}
-  .wall-cta{text-align:center;margin-top:44px}
-  @media(max-width:720px){.wall{columns:1}}
+  .wall-note{max-width:920px;margin:22px auto 0;font-size:14px;color:var(--muted);text-align:center}
+  .wall-cta{text-align:center;margin-top:36px}
 
   /* privacy */
   .privacy{background:var(--bg1);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
@@ -365,7 +372,20 @@
     .sec{padding:84px 0}
     .steps{gap:84px;margin-top:64px}
   }
-  @media(max-width:760px){.hero{padding-top:168px}}
+  @media(max-width:760px){
+    .hero{padding:150px 0 56px}
+    .hero-grid{gap:0}
+    .hero-phone{display:none}
+    .cta-row{flex-direction:column;align-items:stretch;gap:10px}
+    .cta-row .btn{width:100%}
+    .stores{gap:10px}
+    .stores .store{flex:1;justify-content:center;padding:9px 10px}
+    .phone{zoom:.8}
+    .sec{padding:64px 0}
+    .steps{gap:56px;margin-top:44px}
+    .step{gap:26px}
+    .access{padding:96px 0 80px}
+  }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .js .rv,.js .chat .bub{opacity:1;transform:none;transition:none}
@@ -397,8 +417,8 @@
     <canvas id="sparks" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div>
-        <h1 class="rv">Real connection, <em>no profiles</em> required.</h1>
-        <p class="lede rv rv2">Ember is a calm, anonymous place to say what's really going on, and to quietly find people who understand. No photos. No swiping. No audience.</p>
+        <h1 class="rv">Say the thing you <em>haven't said out loud.</em></h1>
+        <p class="lede rv rv2">Ember is a calm, anonymous place to be heard, and to quietly find people who understand what you're going through. No photos. No swiping. No audience.</p>
         <div class="cta-row rv rv3">
           <a class="btn btn-fire" href="#access">Get early access</a>
           <a class="btn btn-ghost" href="#how">See how it works</a>
@@ -406,16 +426,16 @@
         <div class="stores rv rv3">
           <a class="store" href="#access">
             <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-            <span class="s"><i>Coming soon on the</i><b>App Store</b></span>
+            <span class="s"><i>Coming soon</i><b>App Store</b></span>
             <span class="sr-only">(joins the early-access list)</span>
           </a>
           <a class="store" href="#access">
             <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
-            <span class="s"><i>Coming soon on</i><b>Google Play</b></span>
+            <span class="s"><i>Coming soon</i><b>Google Play</b></span>
             <span class="sr-only">(joins the early-access list)</span>
           </a>
         </div>
-        <p class="store-note rv rv3">Both buttons lead to the early-access list until launch. For adults 18 and over.</p>
+        <p class="store-note rv rv3">Both buttons lead to the early-access list until launch.</p>
       </div>
 
       <div class="hero-phone rv rv2">
@@ -478,8 +498,8 @@
   <!-- ================= PILLARS ================= -->
   <section class="sec" id="what">
     <div class="wrap">
-      <p class="kicker rv">What Ember is</p>
-      <h2 class="rv">One quiet app. Three ways to be heard.</h2>
+      <h2 class="rv">What Ember is</h2>
+      <p class="sec-sub rv rv2">One quiet app. Three ways to be heard.</p>
       <div class="pillars">
         <div class="pillar rv">
           <span class="n">the companion</span>
@@ -659,12 +679,12 @@
     <div class="wrap">
       <p class="kicker rv" style="text-align:center">The board</p>
       <h2 class="rv" style="text-align:center;max-width:16em;margin-inline:auto">The kind of honesty that lives on Ember.</h2>
-      <div class="wall">
+      <div class="wall" role="region" aria-label="Sample cards from the Emberboard, scroll sideways to see more" tabindex="0">
         <article class="wcard rv">
-          <span class="cat">Grief</span>
-          <h3>Grief on a Tuesday</h3>
-          <p>"My mum passed almost six months ago, and the strangest part is how quietly the world moved on without her. I don't need advice or a timeline. I just want to talk to someone who understands that grief doesn't keep anyone else's schedule."</p>
-          <span class="intent">Wants support</span>
+          <span class="cat">Friendships</span>
+          <h3>New city, still a stranger</h3>
+          <p>"I moved here three months ago for a job I was excited about. What nobody tells you is how quietly lonely a new city can be when you don't know a single soul. Just looking for one or two people to build a life alongside."</p>
+          <span class="intent">Looking for friendship</span>
         </article>
         <article class="wcard rv rv2">
           <span class="cat">Late-night thoughts</span>
@@ -673,16 +693,16 @@
           <span class="intent">Offering to listen</span>
         </article>
         <article class="wcard rv rv2">
-          <span class="cat">Friendships</span>
-          <h3>New city, still a stranger</h3>
-          <p>"I moved here three months ago for a job I was excited about. What nobody tells you is how quietly lonely a new city can be when you don't know a single soul. Just looking for one or two people to build a life alongside."</p>
-          <span class="intent">Looking for friendship</span>
-        </article>
-        <article class="wcard rv rv3">
           <span class="cat">Presence</span>
           <h3>Please don't fix it</h3>
           <p>"Some days I don't need a solution — I just need someone to sit in the hard thing with me for a minute without trying to pull me out of it."</p>
           <span class="intent">Wants presence, no advice</span>
+        </article>
+        <article class="wcard rv rv3">
+          <span class="cat">Personal growth</span>
+          <h3>Recovering people-pleaser</h3>
+          <p>"This year I've been practising the terrifying art of saying no without following it with a three-paragraph apology. I'd love to find a few people on the same journey, so we can celebrate the small wins."</p>
+          <span class="intent">Open to friendship</span>
         </article>
       </div>
       <p class="wall-note rv">Sample cards, shown the way they appear in the app: a feeling, an intent, and no identity attached.</p>
@@ -776,15 +796,15 @@
       <div class="stores">
         <span class="store">
           <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-          <span class="s"><i>Coming soon on the</i><b>App Store</b></span>
+          <span class="s"><i>Coming soon</i><b>App Store</b></span>
         </span>
         <span class="store">
           <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
-          <span class="s"><i>Coming soon on</i><b>Google Play</b></span>
+          <span class="s"><i>Coming soon</i><b>Google Play</b></span>
         </span>
       </div>
       <p class="store-note">The apps aren't out yet. The form above is the way in.</p>
-      <p class="safety">For adults 18 and over. Ember is not an emergency service. If you're in danger right now, call your local emergency number or visit <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</p>
+      <p class="safety">Ember is not an emergency service. If you're in danger right now, call your local emergency number or visit <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</p>
     </div>
   </section>
 
