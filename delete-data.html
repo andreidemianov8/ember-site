@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delete your Ember data — Ember</title>
+<meta name="description" content="Delete what Ember remembers about you and your matching records, and keep your Ember account.">
+<link rel="canonical" href="https://emberconnections.com/delete-data.html">
+<meta name="theme-color" content="#1b130f">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/foundation.css">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/deletion.js" defer></script>
+</head>
+<body>
+<!-- Data deletion, keeping the account. Google Play links here (App content >
+     Data safety), so the address must not change. Same flow as
+     delete-account.html (js/deletion.js): email, one-time link, then Yes. A
+     data link never deletes an account. -->
+<a class="skip" href="#main">Skip to content</a>
+<header id="hd">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="orb" aria-hidden="true"></span><span>Ember</span></a>
+    <a class="btn btn-ghost btn-sm" href="index.html">Back to the site</a>
+  </nav>
+</header>
+
+<main id="main" class="doc deletion" data-scope="data">
+  <h1>Delete your Ember <em>data.</em></h1>
+  <p class="del-lead">This deletes what Ember's AI worked out about you, and keeps your account:</p>
+  <ul>
+    <li><strong>What Ember remembers about you</strong> (its memory notes).</li>
+    <li><strong>Your matching records:</strong> what the AI worked out about your cards to suggest people, with its scores and themes.</li>
+  </ul>
+  <p>Your account, your cards and your chats stay. <strong>It can't be undone.</strong></p>
+
+  <section class="del-panel" id="del-panel" aria-labelledby="del-title">
+    <h2 id="del-title">Email me a link</h2>
+
+    <div id="del-ask">
+      <p>Type the email you use for Ember. We'll send you a link to confirm.</p>
+      <noscript><p class="del-noscript">This page needs JavaScript to send the link. You can also delete your data in the Ember app, in Settings, or write to <a href="mailto:privacy@emberconnections.com">privacy@emberconnections.com</a>.</p></noscript>
+      <!-- hidden until js/deletion.js runs: without it, submitting would put the email in the address -->
+      <form id="del-form" class="del-form" novalidate hidden>
+        <label class="field-label" for="del-email">Your Ember email</label>
+        <div class="frow">
+          <input id="del-email" class="del-input" name="email" type="email" placeholder="you@example.com"
+                 autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="del-form-msg">
+          <button type="submit" class="btn btn-primary">Email me a link</button>
+        </div>
+      </form>
+      <p class="msg" id="del-form-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="del-sent" hidden tabindex="-1">
+      <p class="del-who" id="del-sent-text"></p>
+      <p class="fine">Nothing there? Check your spam folder. The link works once, for an hour.</p>
+      <p class="fine"><button type="button" class="del-again" id="del-again">Use a different email</button></p>
+    </div>
+
+    <div id="del-confirm" hidden>
+      <p class="del-who" id="del-who" role="status" aria-live="polite">Checking your link…</p>
+      <div class="del-actions" id="del-actions" hidden>
+        <button type="button" class="btn btn-primary" id="del-yes">Yes, delete my data</button>
+        <button type="button" class="btn btn-ghost" id="del-no">Cancel</button>
+        <button type="button" class="btn btn-ghost" id="del-retry" hidden>Try again</button>
+      </div>
+      <p class="msg" id="del-confirm-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="del-done" hidden tabindex="-1">
+      <p class="del-who" id="del-done-text"></p>
+      <p class="doc-more"><a href="index.html">Back to the site →</a></p>
+    </div>
+  </section>
+
+  <h2>How it works</h2>
+  <ol class="del-steps">
+    <li>Type the email you use for Ember, above. We send a link to that address.</li>
+    <li>Open the link within an hour. It works once, and a newer link replaces an older one.</li>
+    <li>Check the address it shows and press <strong>Yes, delete my data</strong>. Nothing is deleted before you do. We email you when it's done.</li>
+  </ol>
+  <p>You can also do this in the Ember app, in Settings.</p>
+
+  <h2>Your messages</h2>
+  <p>Messages are deleted automatically after 90 days, as our <a href="privacy.html#9-how-long-we-keep-data-and-deletion">Privacy Policy</a> says. You don't need to do anything for that.</p>
+
+  <p class="del-other">Want everything gone? <a href="delete-account.html">Delete your account instead.</a></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="brand" href="index.html"><span class="orb" aria-hidden="true"></span><span>Ember</span></a>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+      <a href="legal.html">Policies in short</a>
+      <a href="website.html">This website</a>
+    </nav>
+    <p class="foot-tag">Made for honest, anonymous connection. © 2026 Ember.</p>
+  </div>
+</footer>
+</body>
+</html>

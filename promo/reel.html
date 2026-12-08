@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember — reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#0d0a08;display:flex;flex-direction:column;align-items:center;gap:10px;
+       font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#a7988a;padding:16px}
+  canvas{width:min(360px,90vw);border-radius:18px;border:1px solid rgba(244,215,183,.15)}
+  #st{font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="st">loading…</div>
+<script type="module">
+const W = 1080, H = 1920, FPS = 30, DUR = 28.8;
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d');
+const st = document.getElementById('st');
+const RENDER = new URLSearchParams(location.search).has('render');
+
+/* ---------- brand ---------- */
+const INK='#f4ede3', BODY='#d3c6b8', MUTED='#a7988a', EMBER='#f2994a', CARD='#221913',
+      LINE='rgba(244,215,183,.14)';
+const SERIF = o => `${o.i?'italic ':''}${o.w||500} ${o.px}px "Source Serif 4", Georgia, serif`;
+const SANS  = o => `${o.w||400} ${o.px}px -apple-system, "Segoe UI", Roboto, sans-serif`;
+
+const clamp01 = v => v<0?0:v>1?1:v;
+const ss  = v => { v=clamp01(v); return v*v*(3-2*v); };
+const out = v => { v=clamp01(v); return 1-Math.pow(1-v,3); };          // ease-out cubic
+const lerp = (a,b,v) => a+(b-a)*v;
+const win = (t,a,b,f=.32) => ss((t-a)/f) * (1-ss((t-(b-f))/f));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function wrap(text, font, maxW){
+  cx.font = font;
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words){
+    const p = line ? line+' '+w : w;
+    if (cx.measureText(p).width > maxW && line){ lines.push(line); line = w; }
+    else line = p;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function rr(x,y,w,h,r){
+  cx.beginPath(); cx.moveTo(x+r,y);
+  cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r);
+  cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath();
+}
+function lines(ls, x, y, lh, font, color, align='center'){
+  cx.font = font; cx.fillStyle = color; cx.textAlign = align;
+  ls.forEach((l,i)=>cx.fillText(l, x, y+i*lh));
+}
+
+/* ---------- kinetic type: words settle in, one after another ---------- */
+function kinetic(t, t0, text, px, y, maxW, color, accentWords, font){
+  const f = font || SERIF({px});
+  const ls = wrap(text, f, maxW);
+  const lh = px*1.2;
+  let wi = 0;
+  for (let li=0; li<ls.length; li++){
+    cx.font = f;
+    const lineW = cx.measureText(ls[li]).width;
+    let x = W/2 - lineW/2;
+    for (const word of ls[li].split(' ')){
+      cx.font = f;
+      const ww = cx.measureText(word+' ').width;
+      const wt = t - t0 - wi*0.105;
+      const a = ss(clamp01(wt/0.42));
+      if (a > 0.001){
+        const sc = lerp(1.05, 1, out(wt/0.75));
+        const dy = lerp(13, 0, out(wt/0.75));
+        cx.save();
+        cx.globalAlpha *= a;
+        cx.translate(x + cx.measureText(word).width/2, y + li*lh + dy);
+        cx.scale(sc, sc);
+        cx.font = f; cx.textAlign = 'center';
+        cx.fillStyle = (accentWords && accentWords.some(k => word.toLowerCase().includes(k))) ? EMBER : color;
+        cx.fillText(word, 0, 0);
+        cx.restore();
+      }
+      x += ww; wi++;
+    }
+  }
+  return ls.length;
+}
+
+/* ---------- ambient embers ---------- */
+const rng = mulberry32(7);
+const EMB = Array.from({length:90}, () => ({
+  x: rng()*W, y0: rng()*H, v: 30+rng()*85, sway:.4+rng()*1.5,
+  ph: rng()*6.28, r: 2+rng()*5.5, warm: rng(), tw:.4+rng()*.9
+}));
+function embers(t, mult=1){
+  for (const p of EMB){
+    const y = ((p.y0 - t*p.v) % (H+80) + (H+80)) % (H+80) - 40;
+    const x = p.x + Math.sin(t*p.sway + p.ph)*28;
+    const a = (0.10 + 0.17*Math.abs(Math.sin(t*p.tw + p.ph))) * mult;
+    const col = p.warm > .5 ? '255,150,70' : '255,197,128';
+    const g = cx.createRadialGradient(x,y,0,x,y,p.r*3.4);
+    g.addColorStop(0,`rgba(${col},${a})`); g.addColorStop(1,`rgba(${col},0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,p.r*3.4,0,6.29); cx.fill();
+  }
+}
+
+function orb(x, y, r, glow=1){
+  let g = cx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,`rgba(240,122,46,${.36*glow})`); g.addColorStop(1,'rgba(240,122,46,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,r*3.2,0,6.29); cx.fill();
+  g = cx.createRadialGradient(x-r*.32,y-r*.42,r*.1,x,y,r);
+  g.addColorStop(0,'#ffe9b8'); g.addColorStop(.3,'#ffb45e'); g.addColorStop(.62,'#f07a2e'); g.addColorStop(1,'#c74e14');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,r,0,6.29); cx.fill();
+}
+
+/* ---------- transition: a slow swell of warmth, no line, no flash ----------
+   Beats cross-dissolve into each other; this just breathes a little heat
+   through the moment so the change feels lit rather than cut. */
+function warmth(t, at, dur=1.7, amp=1){
+  const p = clamp01((t-at)/dur);
+  if (p<=0 || p>=1) return;
+  const bell = Math.sin(Math.PI*p);
+  const g = cx.createRadialGradient(W/2, H*.52, 0, W/2, H*.52, H*.62);
+  g.addColorStop(0, `rgba(240,140,60,${.13*bell*amp})`);
+  g.addColorStop(.55, `rgba(220,110,45,${.05*bell*amp})`);
+  g.addColorStop(1, 'rgba(200,90,35,0)');
+  cx.fillStyle = g; cx.fillRect(0,0,W,H);
+}
+
+/* ---------- beat: the card ---------- */
+function beatCard(t, a, b){
+  const al = win(t, a, b, .62);
+  if (al <= 0) return;
+  cx.save(); cx.globalAlpha = al;
+  kinetic(t, a+.15, 'Honest cards. No names.', 62, 360, 820, INK, ['names.']);
+  const rise = lerp(56, 0, out((t-a-.5)/1.1));
+  const ca = ss(clamp01((t-a-.5)/.85));
+  cx.save(); cx.globalAlpha = al*ca;
+  const cw=830, chh=690, X=(W-cw)/2, Y=520+rise;
+  rr(X,Y,cw,chh,32); cx.fillStyle=CARD; cx.fill();
+  cx.strokeStyle=LINE; cx.lineWidth=2; cx.stroke();
+  cx.font = SANS({px:29,w:500});
+  const catW = cx.measureText('Friendships').width+42;
+  rr(X+46,Y+46,catW,54,27); cx.strokeStyle='rgba(242,153,74,.55)'; cx.stroke();
+  cx.fillStyle=EMBER; cx.textAlign='left'; cx.textBaseline='middle';
+  cx.fillText('Friendships', X+67, Y+74); cx.textBaseline='alphabetic';
+  cx.font=SERIF({px:56}); cx.fillStyle=INK;
+  cx.fillText('New city, still a stranger', X+46, Y+192);
+  lines(wrap('"I moved here three months ago for a job I was excited about. What nobody tells you is how quietly lonely a new city can be. Just looking for one or two people to build a life alongside."',
+        SANS({px:37}), cw-92), X+46, Y+272, 54, SANS({px:37}), '#bdaf9f', 'left');
+  cx.font=SANS({px:31,w:500});
+  const inW = cx.measureText('Open to friendship').width+46;
+  rr(X+46,Y+chh-104,inW,62,31); cx.strokeStyle='rgba(242,153,74,.45)'; cx.stroke();
+  cx.fillStyle='#eec08c'; cx.textBaseline='middle';
+  cx.fillText('Open to friendship', X+69, Y+chh-73); cx.textBaseline='alphabetic';
+  cx.restore(); cx.restore();
+}
+
+/* ---------- beat: the chat ---------- */
+function bubble(text, side, y, al, maxW=640){
+  const px=39, pad=30;
+  const ls = wrap(text, SANS({px}), maxW-pad*2);
+  cx.font = SANS({px});
+  const wReal = Math.min(maxW, Math.max(...ls.map(l=>cx.measureText(l).width))+pad*2);
+  const h = ls.length*(px*1.4)+pad*1.7;
+  const x = side==='l' ? 105 : W-105-wReal;
+  const pop = lerp(.96, 1, out(al*1.5));
+  cx.save(); cx.globalAlpha = al;
+  cx.translate(side==='l'? x : x+wReal, y+h/2); cx.scale(pop,pop);
+  cx.translate(side==='l'? -x : -(x+wReal), -(y+h/2));
+  rr(x,y,wReal,h,34);
+  if (side==='l') cx.fillStyle='#241b14';
+  else { const g=cx.createLinearGradient(x,y,x+wReal,y); g.addColorStop(0,'#ef8b45'); g.addColorStop(1,'#e2611f'); cx.fillStyle=g; }
+  cx.fill();
+  lines(ls, x+pad, y+pad+px*.88, px*1.4, SANS({px, w: side==='l'?400:500}), side==='l'?'#d8ccbf':'#2b1507','left');
+  cx.restore();
+  return h;
+}
+function beatChat(t, a, b){
+  const al = win(t, a, b, .62);
+  if (al <= 0) return;
+  cx.save(); cx.globalAlpha = al;
+  kinetic(t, a+.15, 'Someone gets it. You both say yes.', 60, 400, 830, INK, ['yes.']);
+  const oa = ss(clamp01((t-a-.7)/.7));
+  cx.save(); cx.globalAlpha = al*oa;
+  orb(W/2, 640, 46, .95);
+  cx.font=SANS({px:34,w:500}); cx.fillStyle=MUTED; cx.textAlign='center';
+  cx.fillText('Gentle Tide  ·  anonymous', W/2, 748);
+  cx.restore();
+  let y = 850;
+  const b1 = ss(clamp01((t-a-1.25)/.6));
+  if (b1>0) y += bubble('Ember matched us. We both wrote about feeling new here.','l',y,al*b1)+28;
+  const b2 = ss(clamp01((t-a-2.5)/.6));
+  if (b2>0) y += bubble("I'm really glad you said hello.",'r',y,al*b2)+28;
+  const b3 = ss(clamp01((t-a-3.55)/.7));
+  if (b3>0){
+    cx.save(); cx.globalAlpha = al*b3;
+    lines(wrap('No swiping. No score. Just two people.', SANS({px:42}), 760),
+          W/2, y+110, 58, SANS({px:42}), MUTED);
+    cx.restore();
+  }
+  cx.restore();
+}
+
+/* ---------- beat: end card ---------- */
+function beatEnd(t, a){
+  const al = ss(clamp01((t-a)/.85));
+  if (al<=0) return;
+  cx.save(); cx.globalAlpha = al;
+  const pop = lerp(1.12, 1, out((t-a)/1.3));
+  const pulse = 1 + .04*Math.sin((t-a)*1.5);
+  orb(W/2, 700, 100*pop*pulse, 1.2);
+  const es = lerp(1.06,1,out((t-a-.35)/1.1));
+  cx.save();
+  cx.translate(W/2, 962); cx.scale(es, es);
+  cx.font=SERIF({px:126}); cx.fillStyle=INK; cx.textAlign='center';
+  cx.globalAlpha = al*ss(clamp01((t-a-.35)/.75));
+  cx.fillText('Ember', 0, 0);
+  cx.restore();
+  cx.globalAlpha = al*ss(clamp01((t-a-.95)/.8));
+  lines(wrap("Say the thing you haven't said out loud.", SERIF({px:54,i:1}), 800),
+        W/2, 1074, 70, SERIF({px:54,i:1}), BODY);
+  const ba = al*ss(clamp01((t-a-1.6)/.8));
+  cx.globalAlpha = ba;
+  const bw=580, bh=112, bx=(W-bw)/2, by=1258;
+  const bp = lerp(.97,1,out((t-a-1.6)/.9));
+  cx.save(); cx.translate(W/2, by+bh/2); cx.scale(bp,bp); cx.translate(-W/2, -(by+bh/2));
+  rr(bx,by,bw,bh,bh/2);
+  const g=cx.createLinearGradient(bx,by,bx+bw,by); g.addColorStop(0,'#f7b671'); g.addColorStop(1,'#ee6f2d');
+  cx.fillStyle=g; cx.fill();
+  cx.font=SANS({px:44,w:600}); cx.fillStyle='#2b1507'; cx.textAlign='center'; cx.textBaseline='middle';
+  cx.fillText('Get early access', W/2, by+bh/2+2); cx.textBaseline='alphabetic';
+  cx.restore();
+  cx.globalAlpha = ba;
+  cx.font=SANS({px:36}); cx.fillStyle=MUTED; cx.textAlign='center';
+  cx.fillText('link in bio', W/2, by+bh+76);
+  cx.restore();
+}
+
+/* ---------- the reel ----------
+   Beats overlap so each one dissolves into the next. No wipes, no flashes. */
+const CUTS = [3.8, 6.9, 10.7, 14.0, 18.6, 23.4, 25.4];
+
+function frame(t){
+  const g = cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#171009'); g.addColorStop(1,'#120d0a');
+  cx.fillStyle=g; cx.fillRect(0,0,W,H);
+
+  // slow push-in camera per beat — keeps every shot alive
+  let beatStart = 0;
+  for (const c of CUTS) if (t >= c) beatStart = c;
+  const into = t - beatStart;
+  cx.save();
+  const camZ = 1 + Math.min(into,5)*0.0042;
+  cx.translate(W/2, H/2); cx.scale(camZ, camZ); cx.translate(-W/2, -H/2);
+
+  embers(t, 1);
+
+  // 1 — hook
+  { const al = win(t, 0, 4.4, .62);
+    if (al>0){ cx.save(); cx.globalAlpha=al;
+      kinetic(t, .3, "There's something you haven't said out loud.", 92, 860, 850, INK, ["haven't","said","loud."]);
+      cx.restore(); } }
+  // 2 — the turn
+  { const al = win(t, 3.8, 7.5, .62);
+    if (al>0){ cx.save(); cx.globalAlpha=al;
+      kinetic(t, 4.15, 'Not to your friends.', 84, 830, 850, INK);
+      kinetic(t, 5.15, 'Not to your feed.', 84, 1000, 850, MUTED);
+      cx.restore(); } }
+  // 3 — Ember arrives
+  { const al = win(t, 6.9, 11.3, .62);
+    if (al>0){ cx.save(); cx.globalAlpha=al;
+      const p = out((t-7.15)/1.5);
+      orb(W/2, 700, lerp(34,104,p), p);
+      cx.globalAlpha = al*ss(clamp01((t-8.0)/.8));
+      kinetic(t, 8.0, 'A quiet, anonymous place to say it.', 76, 1030, 820, INK, ['anonymous']);
+      cx.restore(); } }
+  // 4 — the three noes, unhurried
+  { const al = win(t, 10.7, 14.6, .62);
+    if (al>0){ cx.save(); cx.globalAlpha=al;
+      ['No profiles.','No photos.','No audience.'].forEach((s,i)=>{
+        const tt = t - 11.1 - i*.72, a2 = ss(clamp01(tt/.5));
+        if (a2<=0.001) return;
+        const sc = lerp(1.05,1,out(tt/.9));
+        cx.save(); cx.globalAlpha = al*a2;
+        cx.translate(W/2, 800+i*175); cx.scale(sc,sc);
+        cx.font=SERIF({px:102}); cx.textAlign='center';
+        cx.fillStyle = i===2 ? EMBER : INK;
+        cx.fillText(s, 0, 0); cx.restore();
+      });
+      cx.restore(); } }
+  // 5 / 6 / 7 / 8
+  beatCard(t, 14.0, 19.2);
+  beatChat(t, 18.6, 24.0);
+  { const al = win(t, 23.4, 26.0, .62);
+    if (al>0){ cx.save(); cx.globalAlpha=al;
+      kinetic(t, 23.6, 'Still anonymous. Only the words change.', 82, 900, 840, INK, ['anonymous.']);
+      cx.restore(); } }
+  beatEnd(t, 25.4);
+
+  cx.restore();
+
+  // a slow swell of warmth through the three biggest moves — no wipe, no flash
+  warmth(t, 6.7, 1.9, 1);
+  warmth(t, 13.8, 1.7, .8);
+  warmth(t, 25.2, 2.0, 1);
+
+  // vignette
+  const v = cx.createRadialGradient(W/2,H/2,H*.30,W/2,H/2,H*.72);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.36)');
+  cx.fillStyle=v; cx.fillRect(0,0,W,H);
+}
+
+async function loadFonts(){
+  await Promise.all([
+    '500 92px "Source Serif 4"','500 102px "Source Serif 4"','500 126px "Source Serif 4"',
+    '500 76px "Source Serif 4"','500 56px "Source Serif 4"','italic 500 54px "Source Serif 4"'
+  ].map(f => document.fonts.load(f,'Ember')));
+  await document.fonts.ready;
+}
+
+async function preview(){
+  await loadFonts();
+  st.textContent = `preview — ${DUR}s, loops`;
+  const t0 = performance.now();
+  (function tick(){ frame(((performance.now()-t0)/1000)%DUR); requestAnimationFrame(tick); })();
+}
+
+async function render(){
+  await loadFonts();
+  st.textContent='rendering…'; document.title='render 0%';
+  const { Muxer, ArrayBufferTarget } = await import('./mp4-muxer.mjs');
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video:{ codec:'avc', width:W, height:H },
+    fastStart:'in-memory'
+  });
+  const enc = new VideoEncoder({
+    output:(c,m)=>muxer.addVideoChunk(c,m),
+    error:e=>{ st.textContent='encoder error: '+e.message; document.title='render ERROR'; }
+  });
+  enc.configure({ codec:'avc1.640028', width:W, height:H, bitrate:10_000_000, framerate:FPS });
+  const N = Math.round(DUR*FPS);
+  for (let f=0; f<N; f++){
+    // backpressure instead of a full flush every second
+    while (enc.encodeQueueSize > 8) await new Promise(r=>setTimeout(r,4));
+    frame(f/FPS);
+    const vf = new VideoFrame(cv,{ timestamp:Math.round(f*1e6/FPS), duration:Math.round(1e6/FPS) });
+    enc.encode(vf,{ keyFrame: f%60===0 });
+    vf.close();
+    if (f%30===0){ document.title='render '+Math.round(f/N*100)+'%'; st.textContent='rendering '+Math.round(f/N*100)+'%'; }
+  }
+  await enc.flush(); muxer.finalize();
+  const bytes = muxer.target.buffer;
+  document.title='render uploading';
+  const r = await fetch('http://localhost:5175/save',{method:'POST',body:bytes});
+  document.title = r.ok ? 'render DONE' : 'render UPLOAD FAILED';
+  st.textContent = r.ok ? `done — ${(bytes.byteLength/1e6).toFixed(1)} MB` : 'upload failed';
+}
+
+(RENDER?render:preview)().catch(e=>{ st.textContent='error: '+e.message; document.title='render ERROR'; });
+</script>
+</body>
+</html>

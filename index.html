@@ -2,930 +2,383 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ember — say the thing you haven't said out loud</title>
-<meta name="description" content="Ember is a calm, anonymous place to be heard and to find people who understand what you're going through. No photos, no swiping, no audience. Join the early access list.">
-<meta property="og:title" content="Ember — say the thing you haven't said out loud">
-<meta property="og:description" content="A calm, anonymous place to be heard. Talk to a private companion, share an honest card, and connect with people who get it — no profiles, ever.">
+<meta name="description" content="A private place to say the thing you haven't said out loud, and then, if you want, to find the one person who already knows what you mean. Anonymous by design. No profiles, no photos, no swiping.">
+<meta name="theme-color" content="#1b130f">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#15100c">
-<!-- TODO before launch: add og:image (1200x630 screenshot of the hero) + og:url with the real domain:
-     <meta property="og:image" content="https://YOUR-DOMAIN/assets/og.png">
-     <meta name="twitter:card" content="summary_large_image"> -->
+<meta property="og:site_name" content="Ember">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Ember — say the thing you haven't said out loud">
+<meta property="og:description" content="Not to your friends. Not to your feed. A private place to say it, and then, if you want, to find the one person who already knows what you mean.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://emberconnections.com/">
+<meta property="og:url" content="https://emberconnections.com/">
+<meta property="og:image" content="https://emberconnections.com/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An Ember card on dark paper: “Please don't fix it.”">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" media="print" onload="this.onload=null;this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap"></noscript>
-<style>
-  /* ============ tokens ============ */
-  :root{
-    --bg0:#15100c;          /* page night */
-    --bg1:#1c1511;          /* raised */
-    --bg2:#251b15;          /* card */
-    --bg3:#2f231b;          /* chip / hover */
-    --line:rgba(244,215,183,.11);
-    --line-soft:rgba(244,215,183,.07);
-    --ink:#f4ede3;          /* headings */
-    --body:#d3c6b8;         /* body copy */
-    --muted:#a7988a;        /* captions */
-    --ember:#f2994a;        /* the one accent */
-    --ember-deep:#e2611f;
-    --grad:linear-gradient(100deg,#f7b671,#ee6f2d);
-    --on-ember:#2b1507;
-    --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --r-card:18px;
-    --r-pill:999px;
-    --ease:cubic-bezier(.23,1,.32,1);
-    --wrap:1120px;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:92px}
-  @media(max-width:760px){html{scroll-padding-top:126px}}
-  body{
-    background:var(--bg0);color:var(--body);font-family:var(--sans);
-    font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  ::selection{background:rgba(242,153,74,.30);color:var(--ink)}
-  h1,h2,h3{font-family:var(--serif);color:var(--ink);font-weight:500;line-height:1.15;text-wrap:balance}
-  p{text-wrap:pretty}
-  a{color:var(--ink)}
-  img,canvas{max-width:100%}
-  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-
-  :focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:4px}
-  :focus:not(:focus-visible){outline:none}
-
-  /* ============ header ============ */
-  header{
-    position:fixed;inset:0 0 auto 0;z-index:50;
-    transition:background .4s var(--ease),border-color .4s var(--ease);
-    border-bottom:1px solid transparent;
-  }
-  header.solid{background:rgba(21,16,12,.82);backdrop-filter:blur(14px);border-color:var(--line-soft)}
-  .nav{display:flex;align-items:center;gap:22px;height:76px;max-width:var(--wrap);margin:0 auto;padding:0 24px}
-  .nav-links{display:flex;align-items:center;gap:26px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
-  .orb{
-    width:26px;height:26px;border-radius:50%;flex:none;
-    background:radial-gradient(circle at 34% 28%,#ffe9b8 0%,#ffb45e 30%,#f07a2e 62%,#c74e14 100%);
-    box-shadow:0 0 18px rgba(242,122,46,.55),0 0 44px rgba(242,122,46,.22);
-  }
-  .brand b{font-family:var(--serif);font-weight:500;font-size:21px;color:var(--ink);letter-spacing:.01em}
-  .nav a.link{font-size:14px;color:var(--muted);text-decoration:none;transition:color .25s}
-  .nav a.link:hover{color:var(--ink)}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    border-radius:var(--r-pill);font-size:15.5px;font-weight:600;text-decoration:none;
-    cursor:pointer;border:0;font-family:var(--sans);white-space:nowrap;
-    transition:transform .18s var(--ease),box-shadow .25s var(--ease),background .25s;
-  }
-  .btn:active{transform:scale(.97)}
-  .btn-fire{background:var(--grad);color:var(--on-ember);padding:13px 26px;
-    box-shadow:0 4px 22px rgba(238,111,45,.32)}
-  .btn-fire:hover{box-shadow:0 6px 30px rgba(238,111,45,.48)}
-  .btn-ghost{color:var(--ink);border:1px solid var(--line);padding:12px 24px;background:transparent}
-  .btn-ghost:hover{border-color:rgba(244,215,183,.3);background:rgba(244,215,183,.04)}
-  .nav .btn-fire{padding:10px 20px;font-size:14px}
-  @media(max-width:760px){
-    .nav{flex-wrap:wrap;height:auto;padding:10px 20px;row-gap:6px}
-    .nav-links{order:3;width:100%;gap:18px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-    .nav a.link{font-size:13px;flex:none}
-  }
-
-  /* ============ reveal ============ */
-  .js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-  .rv.in{opacity:1;transform:none}
-  .rv2{transition-delay:.12s}.rv3{transition-delay:.24s}
-
-  /* ============ hero ============ */
-  .hero{position:relative;padding:168px 0 96px;overflow:hidden}
-  #sparks{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:180px;z-index:1;
-    background:linear-gradient(180deg,transparent,var(--bg0));pointer-events:none}
-  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-  .hero h1{font-size:clamp(2.55rem,5.4vw,4.15rem);letter-spacing:-.015em}
-  .hero h1 em{font-style:italic;color:var(--ember)}
-  .hero .lede{margin:24px 0 34px;font-size:clamp(1.06rem,1.6vw,1.22rem);max-width:34em;color:var(--body)}
-  .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-  .stores{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
-  .store{
-    display:inline-flex;align-items:center;gap:11px;text-decoration:none;
-    border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 13px;
-    transition:border-color .25s,background .25s;background:rgba(21,16,12,.5);
-  }
-  a.store:hover{border-color:rgba(244,215,183,.3);background:rgba(244,215,183,.05)}
-  span.store{cursor:default}
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .store svg{width:22px;height:22px;fill:var(--ink);flex:none}
-  .store .s{display:flex;flex-direction:column;line-height:1.2;text-align:left}
-  .store .s i{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-  .store .s b{font-size:14px;color:var(--ink);font-weight:600}
-  .store-note{margin-top:12px;font-size:13px;color:var(--muted)}
-
-  .hero-phone{display:flex;justify-content:center;position:relative}
-  .hero-phone::before{content:"";position:absolute;width:min(520px,90%);aspect-ratio:1;
-    border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);
-    background:radial-gradient(circle,rgba(240,122,46,.16),transparent 65%);pointer-events:none}
-  .hero-phone .phone{transform:rotate(2.5deg)}
-
-  /* ============ phone mockups ============ */
-  .phone{
-    width:min(330px,88vw);border-radius:46px;padding:10px;flex:none;
-    background:linear-gradient(160deg,#241a14,#17110d);
-    border:1px solid rgba(244,215,183,.16);
-    box-shadow:0 30px 70px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.4),0 0 60px rgba(240,122,46,.07);
-  }
-  .screen{
-    border-radius:37px;overflow:hidden;background:#181009;
-    display:flex;flex-direction:column;aspect-ratio:9/18.6;
-    font-size:12.5px;line-height:1.45;color:#d8ccbf;position:relative;
-  }
-  .sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:10.5px;color:#8d7f71;letter-spacing:.02em}
-  .ph-head{display:flex;align-items:center;gap:9px;padding:10px 16px 12px}
-  .ph-head .orb{width:30px;height:30px}
-  .ph-head .t{font-family:var(--serif);font-size:16px;color:#f2ebdf}
-  .ph-head .sub{font-size:10px;color:#8d7f71;display:flex;align-items:center;gap:4px}
-  .ph-head .grow{margin-left:auto;display:flex;gap:8px}
-  .icb{width:26px;height:26px;border-radius:50%;border:1px solid rgba(244,215,183,.14);
-    display:flex;align-items:center;justify-content:center;position:relative;color:#b7a798;font-size:12px}
-  .icb .bd{position:absolute;top:-1px;right:-1px;width:6px;height:6px;border-radius:50%;
-    background:var(--ember);font-size:0}
-  .ph-body{flex:1;padding:6px 14px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-  .ph-card{background:#221913;border:1px solid rgba(244,215,183,.09);border-radius:16px;padding:14px}
-  .ph-card h4{font-family:var(--serif);font-weight:500;font-size:17px;color:#f2ebdf;margin-bottom:4px}
-  .ph-card .hint{font-size:11.5px;color:#9d8e80}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-  .chip{border:1px solid rgba(244,215,183,.16);border-radius:999px;padding:4.5px 11px;font-size:11px;color:#cdbfb0}
-  .chip.hot{border-color:rgba(242,153,74,.45);color:var(--ember);background:rgba(242,153,74,.08)}
-  .ph-btn{background:var(--grad);color:var(--on-ember);border-radius:999px;padding:9px 14px;
-    font-weight:700;font-size:12px;text-align:center;box-shadow:0 3px 14px rgba(238,111,45,.3)}
-  .ph-label{font-size:9.5px;letter-spacing:.14em;color:#8d7f71;text-transform:uppercase;margin:4px 2px 0}
-  .ph-row{display:flex;align-items:center;gap:10px;background:#201812;border:1px solid rgba(244,215,183,.07);
-    border-radius:14px;padding:10px 12px}
-  .ph-row .sq{width:30px;height:30px;border-radius:9px;background:rgba(242,153,74,.14);
-    display:flex;align-items:center;justify-content:center;flex:none}
-  .ph-row b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;color:#efe7da}
-  .ph-row span{font-size:10.5px;color:#8d7f71;display:block}
-  .ph-row .tm{margin-left:auto;font-size:10px;color:#8d7f71;align-self:flex-start}
-  .tabbar{display:flex;border-top:1px solid rgba(244,215,183,.08);padding:9px 8px 13px;background:#150e08}
-  .tab{flex:1;text-align:center;font-size:9.5px;color:#7d7063;letter-spacing:.03em}
-  .tab .ic{font-size:14px;display:block;margin-bottom:2px}
-  .tab.on{color:var(--ember)}
-  /* chat screens */
-  .bubbles{flex:1;display:flex;flex-direction:column;gap:8px;padding:4px 2px;overflow:hidden;justify-content:flex-end}
-  .bub{max-width:82%;border-radius:14px;padding:9px 12px;font-size:11.8px;line-height:1.5}
-  .bub.ai{align-self:flex-start;background:#241b14;color:#d8ccbf;border-bottom-left-radius:5px}
-  .bub.me{align-self:flex-end;background:linear-gradient(120deg,#ef8b45,#e2611f);color:#2b1507;
-    font-weight:500;border-bottom-right-radius:5px}
-  .js .chat .bub{opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-  .chat.in .bub{opacity:1;transform:none}
-  .chat.in .bub:nth-child(1){transition-delay:.1s}.chat.in .bub:nth-child(2){transition-delay:.32s}
-  .chat.in .bub:nth-child(3){transition-delay:.54s}.chat.in .bub:nth-child(4){transition-delay:.76s}
-  .chat.in .bub:nth-child(5){transition-delay:.98s}
-  .inputrow{display:flex;align-items:center;gap:8px;margin:6px 2px 2px;background:#221913;
-    border:1px solid rgba(244,215,183,.1);border-radius:999px;padding:9px 8px 9px 15px;color:#8d7f71;font-size:11.5px}
-  .inputrow .send{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--grad);flex:none;
-    display:flex;align-items:center;justify-content:center;color:var(--on-ember);font-size:12px;font-weight:700}
-  /* board screen */
-  .seg{display:flex;background:#201812;border-radius:999px;padding:3px;border:1px solid rgba(244,215,183,.07)}
-  .seg i{flex:1;text-align:center;font-style:normal;font-size:11px;padding:6px 0;border-radius:999px;color:#9d8e80}
-  .seg i.on{background:#332318;color:#f2cea0}
-  .search{display:flex;align-items:center;gap:8px;background:#201812;border:1px solid rgba(244,215,183,.07);
-    border-radius:14px;padding:9px 13px;color:#7d7063;font-size:11.5px}
-  .bcard{background:#221913;border:1px solid rgba(244,215,183,.09);border-radius:16px;padding:13px}
-  .bcard .top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
-  .bcard .cat{border:1px solid rgba(242,153,74,.4);color:var(--ember);border-radius:999px;
-    padding:2.5px 9px;font-size:9.5px}
-  .bcard .tm{margin-left:auto;font-size:9.5px;color:#7d7063}
-  .bcard h5{font-family:var(--serif);font-weight:500;font-size:15.5px;color:#f2ebdf;margin-bottom:5px}
-  .bcard p{font-size:11.3px;color:#bdaf9f;line-height:1.5}
-  .bcard .foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
-  .intent{border:1px solid rgba(242,153,74,.35);color:#eec08c;border-radius:999px;padding:4px 10px;font-size:10px}
-  .respond{border:1px solid rgba(244,215,183,.16);border-radius:999px;padding:4px 11px;font-size:10.5px;color:#d8ccbf}
-  .fab{position:absolute;right:14px;bottom:64px;background:var(--grad);color:var(--on-ember);
-    border-radius:999px;padding:9px 15px;font-weight:700;font-size:11.5px;box-shadow:0 4px 16px rgba(238,111,45,.4)}
-  /* the board screen is "mid-scroll": fade the clipped card out so the cut reads intentional */
-  .ph-body.scrolly{
-    -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 97%);
-    mask-image:linear-gradient(180deg,#000 78%,transparent 97%);
-  }
-  /* request sheet screen */
-  .sheet{margin-top:auto;background:#1e150f;border-radius:24px 24px 0 0;padding:14px 16px 16px;
-    border-top:1px solid rgba(244,215,183,.1)}
-  .handle{width:36px;height:4px;border-radius:99px;background:rgba(244,215,183,.18);margin:0 auto 12px}
-  .sheet h4{font-family:var(--serif);font-weight:500;font-size:19px;color:#f2ebdf;margin-bottom:5px}
-  .sheet .exp{font-size:11.3px;color:#9d8e80;margin-bottom:10px}
-  .quote{border-left:2px solid rgba(242,153,74,.5);padding:2px 0 2px 10px;font-style:italic;
-    font-size:11.3px;color:#c8baa8;margin:10px 0}
-  .duo{display:flex;gap:8px;margin-top:12px}
-  .duo .decline{flex:.8;text-align:center;border:1px solid rgba(244,215,183,.16);border-radius:999px;
-    padding:9px 0;font-size:11.5px;color:#d8ccbf}
-  .duo .accept{flex:1.4;text-align:center;background:var(--grad);border-radius:999px;padding:9px 0;
-    font-size:11.5px;font-weight:700;color:var(--on-ember)}
-
-  /* ============ sections ============ */
-  section{position:relative}
-  .sec{padding:104px 0}
-  .kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--ember);margin-bottom:18px}
-  .sec h2{font-size:clamp(1.95rem,3.6vw,2.85rem);letter-spacing:-.01em}
-  .sec-sub{margin-top:14px;font-size:1.12rem;color:var(--muted);max-width:34em}
-
-  /* problem */
-  .problem{padding:110px 0 96px;text-align:center}
-  .problem h2{max-width:15em;margin:0 auto}
-  .problem p{max-width:34em;margin:26px auto 0;font-size:1.12rem;color:var(--body)}
-  .problem .quiet{color:var(--muted);margin-top:18px;font-size:1.12rem}
-
-  /* pillars */
-  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:52px;margin-top:64px}
-  .pillar{border-top:1px solid var(--line);padding-top:26px}
-  .pillar .n{font-family:var(--serif);font-size:15px;color:var(--ember);font-style:italic;margin-bottom:12px;display:block}
-  .pillar h3{font-size:1.35rem;margin-bottom:10px}
-  .pillar p{font-size:15.5px;color:var(--muted)}
-  @media(max-width:820px){.pillars{grid-template-columns:1fr;gap:34px}}
-
-  /* how it works */
-  .steps{display:flex;flex-direction:column;gap:120px;margin-top:88px}
-  .step{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-  .step .copy .stepno{
-    font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ember);
-    display:flex;align-items:center;gap:14px;margin-bottom:16px}
-  .step .copy .stepno::after{content:"";height:1px;flex:1;max-width:90px;background:var(--line)}
-  .step h3{font-size:clamp(1.55rem,2.6vw,2.1rem);margin-bottom:14px}
-  .step p{color:var(--body);max-width:30em}
-  .step p+p{margin-top:12px}
-  .step .fine{margin-top:14px;font-size:14px;color:var(--muted)}
-  .step .shot{display:flex;justify-content:center}
-  .step:nth-child(even) .copy{order:2}
-  .step:nth-child(even) .shot{order:1}
-  @media(max-width:900px){
-    .step{grid-template-columns:1fr;gap:40px}
-    .step:nth-child(even) .copy{order:1}
-    .step:nth-child(even) .shot{order:2}
-  }
-
-  /* board wall — horizontal snap scroller */
-  .wall{
-    display:flex;gap:20px;max-width:920px;margin:48px auto 0;padding:4px 4px 16px;
-    overflow-x:auto;scroll-snap-type:x mandatory;
-    scrollbar-width:thin;scrollbar-color:var(--bg3) transparent;
-  }
-  .wall::-webkit-scrollbar{height:6px}
-  .wall::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:99px}
-  .wall::-webkit-scrollbar-track{background:transparent}
-  .wcard{
-    flex:0 0 min(320px,82vw);scroll-snap-align:start;background:var(--bg1);
-    border:1px solid var(--line-soft);border-radius:var(--r-card);padding:26px 28px;
-  }
-  .wcard .cat{display:inline-block;border:1px solid rgba(242,153,74,.4);color:var(--ember);
-    border-radius:999px;padding:3px 12px;font-size:12px;margin-bottom:14px}
-  .wcard h3{font-size:1.3rem;margin-bottom:10px}
-  .wcard p{font-size:15.5px;color:var(--body)}
-  .wcard .intent{display:inline-block;margin-top:16px;font-size:12.5px;color:#eec08c;
-    border:1px solid rgba(242,153,74,.3);border-radius:999px;padding:5px 13px}
-  .wall-note{max-width:920px;margin:22px auto 0;font-size:14px;color:var(--muted);text-align:center}
-  .wall-cta{text-align:center;margin-top:36px}
-
-  /* privacy */
-  .privacy{background:var(--bg1);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
-  .priv-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:start}
-  .priv-grid .lead p{margin-top:20px;color:var(--body)}
-  .promises{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
-  .promise{display:flex;gap:18px;padding:22px 4px;border-bottom:1px solid var(--line-soft)}
-  .promise .fl{color:var(--ember);font-size:18px;line-height:1.4;flex:none}
-  .promise b{display:block;color:var(--ink);font-weight:600;font-size:16.5px;margin-bottom:3px}
-  .promise span{font-size:15.5px;color:var(--muted)}
-  @media(max-width:880px){.priv-grid{grid-template-columns:1fr;gap:44px}}
-
-  /* not */
-  .nots{display:flex;flex-direction:column;gap:0;margin-top:56px;border-top:1px solid var(--line)}
-  .not{display:grid;grid-template-columns:.75fr 1.25fr;gap:32px;padding:34px 4px;border-bottom:1px solid var(--line-soft);align-items:baseline}
-  .not h3{font-size:clamp(1.45rem,2.4vw,1.9rem)}
-  .not p{color:var(--muted);max-width:36em}
-  @media(max-width:720px){.not{grid-template-columns:1fr;gap:8px;padding:26px 2px}}
-
-  /* faq */
-  .faq{max-width:760px;margin:56px auto 0}
-  details{border-bottom:1px solid var(--line-soft)}
-  details summary{
-    cursor:pointer;list-style:none;display:flex;align-items:center;gap:16px;
-    padding:24px 4px;font-family:var(--serif);font-size:1.22rem;color:var(--ink);
-  }
-  details summary::-webkit-details-marker{display:none}
-  details summary::after{content:"+";content:"+" / "";margin-left:auto;color:var(--ember);font-size:1.5rem;font-family:var(--sans);
-    transition:transform .3s var(--ease);flex:none}
-  details[open] summary::after{transform:rotate(45deg)}
-  details .a{padding:0 4px 26px;color:var(--body);max-width:44em}
-  details .a p+p{margin-top:10px}
-
-  /* access */
-  .access{padding:130px 0 110px;text-align:center;position:relative;overflow:hidden}
-  .access::before{content:"";position:absolute;left:50%;top:-140px;transform:translateX(-50%);
-    width:680px;height:680px;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,rgba(240,122,46,.13),transparent 62%)}
-  .access .inner{position:relative;z-index:1}
-  .access .orb{width:54px;height:54px;margin:0 auto 30px;animation:breathe 4.6s ease-in-out infinite}
-  @keyframes breathe{
-    0%,100%{box-shadow:0 0 22px rgba(242,122,46,.5),0 0 60px rgba(242,122,46,.18);transform:scale(1)}
-    50%{box-shadow:0 0 34px rgba(242,122,46,.75),0 0 90px rgba(242,122,46,.3);transform:scale(1.05)}
-  }
-  .access h2{font-size:clamp(2rem,4vw,3rem)}
-  .access .sub{margin:20px auto 40px;max-width:36em;font-size:1.12rem}
-  form#signup{max-width:460px;margin:0 auto}
-  .frow{display:flex;gap:10px}
-  input[type=email]{
-    flex:1;min-width:0;background:var(--bg1);color:var(--ink);
-    border:1px solid rgba(244,215,183,.40);border-radius:var(--r-pill);padding:14px 22px;font-size:16px;
-    font-family:var(--sans);transition:border-color .25s;
-  }
-  input[type=email]::placeholder{color:var(--muted)}
-  input[type=email]:focus{border-color:var(--ember)}
-  @media(max-width:440px){.frow{flex-direction:column}.frow .btn{width:100%}}
-  .btn-fire:disabled{opacity:.55;cursor:default;box-shadow:none}
-  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;
-    line-height:1.5;text-align:left;color:var(--muted)}
-  .agree input{margin-top:3px;accent-color:var(--ember);width:16px;height:16px;flex:none}
-  .agree a{color:var(--body)}
-  .msg{margin-top:14px;font-size:15.5px;min-height:22px;color:var(--ember)}
-  .access .stores{justify-content:center;margin-top:44px}
-  .safety{margin:44px auto 0;font-size:14px;line-height:1.7;color:var(--muted);max-width:38em}
-  .safety a{color:var(--body)}
-
-  /* footer */
-  footer{border-top:1px solid var(--line-soft);padding:40px 0 48px}
-  .foot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-  .foot .brand b{font-size:18px}
-  .foot nav{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap}
-  .foot nav a{font-size:14px;color:var(--muted);text-decoration:none}
-  .foot nav a:hover{color:var(--ink)}
-  .foot .tag{width:100%;font-size:13px;color:var(--muted)}
-
-  /* hero responsive */
-  @media(max-width:960px){
-    .hero{padding:136px 0 72px}
-    .hero-grid{grid-template-columns:1fr;gap:60px}
-    .hero .lede{max-width:none}
-    .hero-phone .phone{transform:none}
-    .sec{padding:84px 0}
-    .steps{gap:84px;margin-top:64px}
-  }
-  @media(max-width:760px){
-    .hero{padding:150px 0 56px}
-    .hero-grid{gap:0}
-    .hero-phone{display:none}
-    .cta-row{flex-direction:column;align-items:stretch;gap:10px}
-    .cta-row .btn{width:100%}
-    .stores{gap:10px}
-    .stores .store{flex:1;justify-content:center;padding:9px 10px}
-    .phone{zoom:.8}
-    .sec{padding:64px 0}
-    .steps{gap:56px;margin-top:44px}
-    .step{gap:26px}
-    .access{padding:96px 0 80px}
-  }
-  @media(prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    .js .rv,.js .chat .bub{opacity:1;transform:none;transition:none}
-    .access .orb{animation:none}
-    .btn,.btn:active{transform:none}
-  }
-</style>
+<link rel="stylesheet" href="css/foundation.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ember",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "iOS, Android",
+  "description": "A private place to say the thing you haven't said out loud, and then, if you want, to find the one person who already knows what you mean. Anonymous by design."
+}
+</script>
 </head>
 <body>
 
+<!-- icons, drawn once -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.5-8.9-9.6C2.3 7.6 4.3 4.8 7.3 4.6c1.9-.1 3.6.9 4.7 2.6 1.1-1.7 2.8-2.7 4.7-2.6 3 .2 5 3 4.2 6.1-1.3 5.1-8.9 9.6-8.9 9.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 13.6c.8 1.2 1.9 1.8 3.2 1.8s2.4-.6 3.2-1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.3" cy="10" r="1" fill="currentColor"/><circle cx="14.7" cy="10" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m6.1 6.1 3.4 3.4m5 5 3.4 3.4m0-11.8-3.4 3.4m-5 5-3.4 3.4" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15.5 6.2a3 3 0 0 1 0 5.6m2 2.8c1.7.6 2.7 2 3 4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3.5 9c3-1.4 5.8-1.5 8.5 0 2.7-1.5 5.5-1.4 8.5 0 0 4.2-1.9 7.5-5.2 7.5-1.6 0-2.5-1-3.3-2.2-.8 1.2-1.7 2.2-3.3 2.2C5.4 16.5 3.5 13.2 3.5 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.4 11.3h2m5.2 0h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-yes" viewBox="0 0 24 24"><path d="M8 12.2 11 15l5.2-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 4.2A9 9 0 0 1 12 3a9 9 0 1 1-8.3 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l.8 12.1a1 1 0 0 0 1 .9h6.4a1 1 0 0 0 1-.9L17 7m-6.5 3.5v6m3-6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.8-3.9 3.5-6 7-6s6.2 2.1 7 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.6 3.9 2.3 6 6.5 6.6-4.2.7-5.9 2.8-6.5 6.6-.6-3.8-2.3-5.9-6.5-6.6 4.2-.6 5.9-2.7 6.5-6.6zm6 11.6c.3 1.7 1 2.5 2.8 2.8-1.8.3-2.5 1.1-2.8 2.8-.3-1.7-1-2.5-2.8-2.8 1.8-.3 2.5-1.1 2.8-2.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat-ai" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7.6c.3 1.6 1 2.3 2.6 2.6-1.6.3-2.3 1-2.6 2.6-.3-1.6-1-2.3-2.6-2.6 1.6-.3 2.3-1 2.6-2.6z" fill="currentColor"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 24 24"><path d="M12 20.5c-4.6-2.2-7.5-5.3-7.5-9A4.2 4.2 0 0 1 12 8.6a4.2 4.2 0 0 1 7.5 2.9c0 3.7-2.9 6.8-7.5 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 12.3h5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 512 512"><path fill="currentColor" d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
 <header id="hd">
   <nav class="nav" aria-label="Primary">
-    <a class="brand" href="#top"><span class="orb" aria-hidden="true"></span><b>Ember</b></a>
+    <a class="brand" href="#top" aria-label="Ember, back to top"><span class="orb" aria-hidden="true"></span><span>Ember</span></a>
     <div class="nav-links">
-      <a class="link" href="#what">What it is</a>
-      <a class="link" href="#how">How it works</a>
-      <a class="link" href="#board">The board</a>
-      <a class="link" href="#privacy">Privacy</a>
-      <a class="link" href="#faq">FAQ</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
     </div>
-    <a class="btn btn-fire" href="#access">Get early access</a>
+    <a class="btn btn-primary btn-sm" href="#access" data-cta>Get early access</a>
   </nav>
 </header>
 
-<main id="top">
+<main id="main">
 
-  <!-- ================= HERO ================= -->
-  <section class="hero">
-    <canvas id="sparks" aria-hidden="true"></canvas>
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="sparks" aria-hidden="true">
+      <i style="--x:18%;--delay:0s;--dur:9s;--size:3px"></i>
+      <i style="--x:44%;--delay:2.6s;--dur:11s;--size:3px"></i>
+      <i style="--x:68%;--delay:5s;--dur:9s;--size:2px"></i>
+      <i style="--x:86%;--delay:7.2s;--dur:12s;--size:2px"></i>
+    </div>
     <div class="wrap hero-grid">
-      <div>
-        <h1 class="rv">Say the thing you <em>haven't said out loud.</em></h1>
-        <p class="lede rv rv2">Ember is a calm, anonymous place to be heard, and to quietly find people who understand what you're going through. No photos. No swiping. No audience.</p>
-        <div class="cta-row rv rv3">
-          <a class="btn btn-fire" href="#access">Get early access</a>
-          <a class="btn btn-ghost" href="#how">See how it works</a>
+      <div class="hero-copy">
+        <p class="hero-pill"><span class="dot" aria-hidden="true"></span>Coming soon to iPhone and Android</p>
+        <h1 id="hero-title">Say the thing you <em>haven't said out loud.</em></h1>
+        <p class="lede">Not to your friends. Not to your feed. Ember is a private place to say it, and then, if you want, to find the one person who already knows what you mean.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#access" data-cta>Get early access</a>
+          <a class="text-link" href="#how">See how it works<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="stores rv rv3">
-          <a class="store" href="#access">
-            <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-            <span class="s"><i>Coming soon</i><b>App Store</b></span>
+        <p class="hero-fine">Free to use. No profiles, no photos, no swiping.</p>
+        <div class="stores" data-stores>
+          <a class="store" href="#access" data-store="apple">
+            <svg aria-hidden="true"><use href="#i-apple"/></svg>
+            <span><small>Coming soon</small>App Store</span>
             <span class="sr-only">(joins the early-access list)</span>
           </a>
-          <a class="store" href="#access">
-            <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
-            <span class="s"><i>Coming soon</i><b>Google Play</b></span>
+          <a class="store" href="#access" data-store="play">
+            <svg aria-hidden="true"><use href="#i-play"/></svg>
+            <span><small>Coming soon</small>Google Play</span>
             <span class="sr-only">(joins the early-access list)</span>
           </a>
         </div>
-        <p class="store-note rv rv3">Both buttons lead to the early-access list until launch.</p>
       </div>
 
-      <div class="hero-phone rv rv2">
-        <!-- Home screen mockup -->
-        <div class="phone" role="img" aria-label="The Ember home screen: a private space asking “How are you, really?”, with feelings you can tap and a button to start a new reflection.">
-          <div class="screen">
-            <div class="sb"><span>22:31</span><span>●●●</span></div>
-            <div class="ph-head">
-              <span class="orb" aria-hidden="true"></span>
-              <div><div class="t">Ember</div><div class="sub">🔒 Your reflections, only yours</div></div>
-              <div class="grow"><span class="icb">🔔<span class="bd"></span></span></div>
-            </div>
-            <div class="ph-body">
-              <div class="ph-card">
-                <h4>How are you, really?</h4>
-                <div class="hint">Say a word for tonight, or start fresh.</div>
-                <div class="chips">
-                  <span class="chip">Heavy</span><span class="chip">Tangled</span>
-                  <span class="chip hot">Lonely</span><span class="chip">Okay, actually</span>
-                </div>
-                <div class="ph-btn">+ &nbsp;Start a new reflection &nbsp;→</div>
-              </div>
-              <div class="ph-label">Recent</div>
-              <div class="ph-row">
-                <span class="sq">🔥</span>
-                <div><b>Settling into a new city</b><span>You: Yeah. Let's do that. Thank you…</span></div>
-                <span class="tm">now</span>
-              </div>
-              <div class="ph-row">
-                <span class="sq">🔥</span>
-                <div><b>The Sunday feeling</b><span>Ember: That sounds like more than boredom…</span></div>
-                <span class="tm">2d</span>
-              </div>
-              <div class="ph-row">
-                <span class="sq">🔥</span>
-                <div><b>Calling home less often</b><span>You: I hadn't thought of it that way.</span></div>
-                <span class="tm">6d</span>
-              </div>
-            </div>
-            <div class="tabbar">
-              <div class="tab on"><span class="ic">🔥</span>Ember</div>
-              <div class="tab"><span class="ic">🗂</span>Emberboard</div>
-              <div class="tab"><span class="ic">💬</span>Connections</div>
-            </div>
-          </div>
-        </div>
+      <div class="hero-art">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <figure class="device d-side d-left" aria-hidden="true">
+          <img src="assets/app/web/ember-home-400.webp" srcset="assets/app/web/ember-home-400.webp 400w, assets/app/web/ember-home-800.webp 800w" sizes="(max-width: 900px) 38vw, 240px" width="393" height="852" alt="" decoding="async">
+        </figure>
+        <figure class="device d-side d-right" aria-hidden="true">
+          <img src="assets/app/web/connections-400.webp" srcset="assets/app/web/connections-400.webp 400w, assets/app/web/connections-800.webp 800w" sizes="(max-width: 900px) 38vw, 240px" width="393" height="852" alt="" decoding="async">
+        </figure>
+        <figure class="device d-main">
+          <img src="assets/app/web/board-400.webp" srcset="assets/app/web/board-400.webp 400w, assets/app/web/board-800.webp 800w" sizes="(max-width: 900px) 46vw, 290px" width="393" height="852" fetchpriority="high" decoding="async"
+               alt="The Emberboard in the Ember app: anonymous cards such as “New city, still a stranger”, with four ways to browse: New, Resonating, Needs a listener and Close to you.">
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ================= PROBLEM ================= -->
-  <section class="sec problem">
+  <!-- ===================== THE PROBLEM + THREE ROOMS ================== -->
+  <section class="sec rooms" id="app" aria-labelledby="rooms-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
     <div class="wrap">
-      <h2 class="rv">More connected than ever. Lonelier than ever.</h2>
-      <p class="rv rv2">Social media wants a performance. Dating apps want a snap decision. And when something heavy is actually on your mind, neither is where you'd say it out loud.</p>
-      <p class="quiet rv rv3">Ember is for the moments in between: when you don't need a therapist, a feed, or a date. You need a person who gets it, and the safety to speak without your name attached.</p>
-    </div>
-  </section>
-
-  <!-- ================= PILLARS ================= -->
-  <section class="sec" id="what">
-    <div class="wrap">
-      <h2 class="rv">What Ember is</h2>
-      <p class="sec-sub rv rv2">One quiet app. Three ways to be heard.</p>
-      <div class="pillars">
-        <div class="pillar rv">
-          <span class="n">the companion</span>
-          <h3>A space that's only yours</h3>
-          <p>A private AI companion you can talk to at any hour. It listens first, then gently helps you find the words for what you're feeling.</p>
-        </div>
-        <div class="pillar rv rv2">
-          <span class="n">the Emberboard</span>
-          <h3>A board of honest cards</h3>
-          <p>Short, anonymous notes from real people: what they're carrying, what they're hoping for. No photos, no names, no clout.</p>
-        </div>
-        <div class="pillar rv rv3">
-          <span class="n">the connections</span>
-          <h3>Conversations without identity</h3>
-          <p>When two people choose each other, a chat opens under gentle aliases. Real names come later, if they come at all.</p>
-        </div>
+      <div class="rooms-head">
+        <h2 id="rooms-title" class="rv">The thing you haven't said <em>has nowhere to go.</em></h2>
+        <p class="rv rv-2">A feed wants a performance. A dating app wants a decision in half a second. A therapist wants an appointment. None of them is where you'd say the real thing at 2am.</p>
+        <p class="aside rv rv-3">Ember is for the moments in between. It has three rooms, and you decide what moves between them.</p>
       </div>
+      <ol class="rooms-list">
+        <li class="room rv">
+          <span class="room-icon orb" aria-hidden="true"></span>
+          <h3>Ember</h3>
+          <p class="note">your reflections, only yours</p>
+          <p>Talk to Ember about whatever's sitting with you. Nothing here is shared, and nothing leaves this room unless you choose.</p>
+        </li>
+        <li class="room rv rv-2">
+          <span class="room-icon" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+          <h3>Emberboard</h3>
+          <p class="note">thoughts, still warm</p>
+          <p>Every card is a thought someone posted without their name. Read, reach out, or write your own.</p>
+        </li>
+        <li class="room rv rv-3">
+          <span class="room-icon" aria-hidden="true"><svg><use href="#i-comment"/></svg></span>
+          <h3>Connections</h3>
+          <p class="note">conversations, kept warm</p>
+          <p>When you and another person both say yes, a private chat opens here. You both stay anonymous.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- ================= HOW IT WORKS ================= -->
-  <section class="sec" id="how">
+  <!-- ============================ THE CARDS =========================== -->
+  <section class="sec cards-sec" id="cards" aria-labelledby="cards-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
     <div class="wrap">
-      <p class="kicker rv">How it works</p>
-      <h2 class="rv">From a feeling to a friend, at your pace.</h2>
-
-      <div class="steps">
-        <!-- Step 1: companion chat -->
-        <div class="step">
-          <div class="copy">
-            <p class="stepno rv">step one</p>
-            <h3 class="rv">Start by talking it out</h3>
-            <p class="rv rv2">Open Ember and say what's actually going on. Your companion has no agenda and no audience. It asks the kind of questions a good listener asks, and helps you make sense of what you're feeling.</p>
-            <p class="fine rv rv3">Every reflection stays private. Nothing is shared unless you choose to share it.</p>
-          </div>
-          <div class="shot rv rv2">
-            <div class="phone" role="img" aria-label="A private conversation with the Ember companion about feeling lonely after moving to a new city.">
-              <div class="screen">
-                <div class="sb"><span>22:33</span><span>●●●</span></div>
-                <div class="ph-head">
-                  <span style="color:#8d7f71">‹</span>
-                  <div><div class="t">Settling into a new city</div><div class="sub">🔒 Private · only you can see this</div></div>
-                </div>
-                <div class="ph-body">
-                  <div class="bubbles chat">
-                    <div class="bub ai">Hi, I'm Ember. There's no agenda here. Just a quiet space to say whatever's on your mind. How are you, really?</div>
-                    <div class="bub me">Honestly, not great. I moved to a new city a few months ago and I think I underestimated how lonely it would be.</div>
-                    <div class="bub ai">A few months in is often when it really lands. What does the loneliness feel like, day to day?</div>
-                    <div class="bub me">It's the small stuff. Eating dinner alone every night. I keep busy at work so I don't notice. Then Sunday hits.</div>
-                  </div>
-                  <div class="inputrow">Tell Ember anything… <span class="send">→</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2: emberboard -->
-        <div class="step">
-          <div class="copy">
-            <p class="stepno rv">step two</p>
-            <h3 class="rv">Put it on the board, not on display</h3>
-            <p class="rv rv2">Turn what you're feeling into a short, anonymous card on the Emberboard. Write it yourself, or let your companion help shape it. Each card carries what you're going through and the kind of connection you're hoping for.</p>
-            <p class="fine rv rv3">Browse and search the board too — by feeling, topic, or the kind of company you need. Pause or remove your cards any time.</p>
-          </div>
-          <div class="shot rv rv2">
-            <div class="phone" role="img" aria-label="The Emberboard: a feed of anonymous cards, including one from a new father looking for support.">
-              <div class="screen">
-                <div class="sb"><span>22:32</span><span>●●●</span></div>
-                <div class="ph-head">
-                  <div><div class="t">Emberboard</div><div class="sub">Anonymous thoughts from people</div></div>
-                </div>
-                <div class="ph-body scrolly">
-                  <div class="seg"><i class="on">Browse</i><i>My cards</i></div>
-                  <div class="search">🔍 Search cards…</div>
-                  <div class="bcard">
-                    <div class="top"><span class="cat">Loneliness</span><span class="tm">15h</span></div>
-                    <h5>First-time dad, terrified</h5>
-                    <p>Our daughter is two weeks old and I already love her more than I knew was possible. But nobody warned me how isolating these early days can feel, especially at 4am when the house is silent and it's just me, her, and a hundred worries I can't say out loud…</p>
-                    <div class="foot"><span class="intent">🫶 Looking for support</span><span class="respond">💬 Respond</span></div>
-                  </div>
-                  <div class="bcard">
-                    <div class="top"><span class="cat">Personal growth</span><span class="tm">18h</span></div>
-                    <h5>Recovering people-pleaser</h5>
-                    <p>This year I've been practising the terrifying art of saying no without following it with a three-paragraph apology…</p>
-                  </div>
-                </div>
-                <div class="fab">✎ New card</div>
-                <div class="tabbar">
-                  <div class="tab"><span class="ic">🔥</span>Ember</div>
-                  <div class="tab on"><span class="ic">🗂</span>Emberboard</div>
-                  <div class="tab"><span class="ic">💬</span>Connections</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3: request / double opt-in -->
-        <div class="step">
-          <div class="copy">
-            <p class="stepno rv">step three</p>
-            <h3 class="rv">Connect only when you both say yes</h3>
-            <p class="rv rv2">When a card resonates, reach out with a warm, low-pressure request — "I relate," "I can listen," "looking for friendship." Ember can also quietly suggest two people whose cards share real common ground.</p>
-            <p class="rv rv2">Either way it's a double opt-in. A conversation only opens if both people want it. No score, no swipe, and declining is always private.</p>
-          </div>
-          <div class="shot rv rv2">
-            <div class="phone" role="img" aria-label="A connection request: someone resonated with a card about being new in the city, and the owner can accept or decline.">
-              <div class="screen">
-                <div class="sb"><span>22:35</span><span>●●●</span></div>
-                <div class="ph-head">
-                  <div><div class="t">Connections</div><div class="sub">Anonymous conversations, on your terms</div></div>
-                </div>
-                <div class="ph-body" style="padding:6px 0 0">
-                  <div style="opacity:.35;display:flex;flex-direction:column;gap:10px;padding:0 14px">
-                    <div class="ph-row"><span class="sq">💬</span><div><b>Quiet Harbor</b><span>You: that helps, honestly…</span></div><span class="tm">2h</span></div>
-                  </div>
-                  <div class="sheet">
-                    <div class="handle"></div>
-                    <h4>Someone reached out</h4>
-                    <p class="exp">They resonated with your card. If you accept, a chat opens under aliases. You both stay anonymous.</p>
-                    <div class="bcard">
-                      <div class="top"><span class="cat">Friendships</span></div>
-                      <h5>New city, still a stranger</h5>
-                      <p>I moved here three months ago for a job I was excited about. What nobody tells you is how quietly lonely a new city can be…</p>
-                    </div>
-                    <div class="quote">"Your card could be mine word for word — I moved here in the spring and the Sundays are the hardest part. Happy to swap 'new here' notes if you'd ever like. No pressure at all."</div>
-                    <div class="duo"><span class="decline">Decline</span><span class="accept">Accept &amp; open chat →</span></div>
-                  </div>
-                </div>
-                <div class="tabbar" style="opacity:.35">
-                  <div class="tab"><span class="ic">🔥</span>Ember</div>
-                  <div class="tab"><span class="ic">🗂</span>Emberboard</div>
-                  <div class="tab on"><span class="ic">💬</span>Connections</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 4: alias chat -->
-        <div class="step">
-          <div class="copy">
-            <p class="stepno rv">step four</p>
-            <h3 class="rv">Talk as aliases. Reveal only together.</h3>
-            <p class="rv rv2">Say yes and a private chat opens under gentle generated names. It has everything a real conversation needs — photos, voice notes, read receipts — and none of the identity.</p>
-            <p class="rv rv2">If a day comes when you both want to share who you are, that's a choice you make together. And staying anonymous forever is a perfectly good ending too.</p>
-          </div>
-          <div class="shot rv rv2">
-            <div class="phone" role="img" aria-label="An anonymous chat between two aliases after an accepted connection request, talking about settling into a new city.">
-              <div class="screen">
-                <div class="sb"><span>22:41</span><span>●●●</span></div>
-                <div class="ph-head">
-                  <span class="orb" aria-hidden="true" style="width:26px;height:26px"></span>
-                  <div><div class="t">Gentle Tide 🔒</div><div class="sub" style="color:#c98d54">On "New city, still a stranger"</div></div>
-                </div>
-                <div class="ph-body">
-                  <div class="bubbles chat">
-                    <div class="bub ai">Hi, thank you for saying yes. Wasn't sure I'd actually reach out, but here I am 🙂</div>
-                    <div class="bub me">I'm really glad you did. I've been here four months and this might be the first real conversation that wasn't about work.</div>
-                    <div class="bub ai">Six months for me. Everyone promised it would get easier and it just… didn't. How are you finding it, honestly?</div>
-                    <div class="bub me">Some days are fine. Then it's a quiet Sunday and it hits me that I'm staying here instead of living here.</div>
-                    <div class="bub ai">"Staying here instead of living here." Yes. Exactly that.</div>
-                  </div>
-                  <div class="inputrow">Message… <span class="send">→</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="sec-head center">
+        <h2 id="cards-title" class="rv">Honest words. <em>No names attached.</em></h2>
+        <p class="sec-lede rv rv-2">On the Emberboard, people share what they're carrying and the kind of company they hope for. You can answer, or just let them know you relate.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- ================= BOARD WALL ================= -->
-  <section class="sec" id="board">
-    <div class="wrap">
-      <p class="kicker rv" style="text-align:center">The board</p>
-      <h2 class="rv" style="text-align:center;max-width:16em;margin-inline:auto">The kind of honesty that lives on Ember.</h2>
-      <div class="wall" role="region" aria-label="Sample cards from the Emberboard, scroll sideways to see more" tabindex="0">
-        <article class="wcard rv">
-          <span class="cat">Friendships</span>
+      <div class="pcards" tabindex="0" role="group" aria-label="Sample cards">
+        <article class="pcard rv">
+          <div class="pcard-top"><span class="stamp">Friendships</span><span class="age">2h</span></div>
           <h3>New city, still a stranger</h3>
-          <p>"I moved here three months ago for a job I was excited about. What nobody tells you is how quietly lonely a new city can be when you don't know a single soul. Just looking for one or two people to build a life alongside."</p>
-          <span class="intent">Looking for friendship</span>
+          <p>I moved here three months ago for a job I was excited about. Nobody tells you how quietly lonely a new city can be. Just looking for one or two people to build a life alongside.</p>
+          <p class="intent"><svg aria-hidden="true"><use href="#i-smile"/></svg>open to friendship</p>
+          <div class="acts" aria-hidden="true"><span><svg><use href="#i-heart"/></svg>14</span><span><svg><use href="#i-save"/></svg></span><span><svg><use href="#i-comment"/></svg>5</span><span class="respond">Respond<svg><use href="#i-arrow"/></svg></span></div>
         </article>
-        <article class="wcard rv rv2">
-          <span class="cat">Late-night thoughts</span>
+        <article class="pcard rv rv-2">
+          <div class="pcard-top"><span class="stamp">Late-night thoughts</span><span class="age">5h</span></div>
           <h3>Here if the night is long</h3>
-          <p>"Some nights just stretch out longer than others. I'm just a steady person happy to listen for as long as you need, at whatever hour finds you."</p>
-          <span class="intent">Offering to listen</span>
+          <p>Some nights just stretch out longer than others. I'm here to listen, for as long as you need, at whatever hour finds you.</p>
+          <p class="intent"><svg aria-hidden="true"><use href="#i-hands"/></svg>here to support someone</p>
+          <div class="acts" aria-hidden="true"><span><svg><use href="#i-heart"/></svg>22</span><span><svg><use href="#i-save"/></svg></span><span><svg><use href="#i-comment"/></svg>3</span><span class="respond">Respond<svg><use href="#i-arrow"/></svg></span></div>
         </article>
-        <article class="wcard rv rv2">
-          <span class="cat">Presence</span>
+        <article class="pcard rv rv-3">
+          <div class="pcard-top"><span class="stamp">Loneliness</span><span class="age">9h</span></div>
           <h3>Please don't fix it</h3>
-          <p>"Some days I don't need a solution — I just need someone to sit in the hard thing with me for a minute without trying to pull me out of it."</p>
-          <span class="intent">Wants presence, no advice</span>
-        </article>
-        <article class="wcard rv rv3">
-          <span class="cat">Personal growth</span>
-          <h3>Recovering people-pleaser</h3>
-          <p>"This year I've been practising the terrifying art of saying no without following it with a three-paragraph apology. I'd love to find a few people on the same journey, so we can celebrate the small wins."</p>
-          <span class="intent">Open to friendship</span>
+          <p>Some days I don't need a solution. I just need someone to sit in the hard thing with me for a minute, without trying to pull me out of it.</p>
+          <p class="intent"><svg aria-hidden="true"><use href="#i-lifebuoy"/></svg>looking for support</p>
+          <div class="acts" aria-hidden="true"><span><svg><use href="#i-heart"/></svg>31</span><span><svg><use href="#i-save"/></svg></span><span><svg><use href="#i-comment"/></svg>8</span><span class="respond">Respond<svg><use href="#i-arrow"/></svg></span></div>
         </article>
       </div>
-      <p class="wall-note rv">Sample cards, shown the way they appear in the app: a feeling, an intent, and no identity attached.</p>
-      <p class="wall-cta rv"><a class="btn btn-ghost" href="#access">Get early access</a></p>
+      <p class="cards-note">Sample cards, written for this page, shown the way the app shows them.</p>
     </div>
   </section>
 
-  <!-- ================= PRIVACY ================= -->
-  <section class="sec privacy" id="privacy">
-    <div class="wrap priv-grid">
-      <div class="lead">
-        <p class="kicker rv">Privacy &amp; safety</p>
-        <h2 class="rv">Anonymity is the foundation, not a setting.</h2>
-        <p class="rv rv2">Most apps bolt privacy on at the end. Ember is built so your identity can't leak between rooms: the companion, the board, and your chats each know you only as much as you decide.</p>
-      </div>
-      <div class="promises">
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>No profiles, no photos, no real names</b><span>Other people only ever see your words. That's the whole point.</span></div></div>
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>A different alias for every conversation</b><span>Your identity never travels between the companion, the board, and your chats.</span></div></div>
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>Double opt-in, always</b><span>Nothing opens unless both people say yes. Declining stays private.</span></div></div>
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>Consent-first, including AI</b><span>Clear control over how your information is used, with the ability to opt out.</span></div></div>
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>Your data answers to you</b><span>Pause a card, block or report anyone, delete your account and data whenever you choose.</span></div></div>
-        <div class="promise rv"><span class="fl" aria-hidden="true">◆</span><div><b>Quietly solid security</b><span>Verified accounts, encryption in transit, and the identity behind your account is never shown to other users.</span></div></div>
+  <!-- ========================== HOW IT WORKS ========================== -->
+  <section class="sec story-sec" id="how" aria-labelledby="how-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
+    <div class="story" id="story">
+      <div class="story-stage">
+        <div class="wrap story-grid">
+          <div class="story-text">
+            <h2 id="how-title" class="rv">From a thought to a person <em>who gets it.</em></h2>
+            <div class="steps">
+              <article class="step on" aria-labelledby="step-1">
+                <p class="story-n">step one</p>
+                <h3 id="step-1">Start with a thought</h3>
+                <p>Say what's actually going on. Ember listens, with no audience and nothing to perform. It asks the kind of questions a good listener asks, and helps you find the words.</p>
+                <p class="fine"><svg aria-hidden="true"><use href="#i-chat-ai"/></svg>You're talking to an AI first, and Ember says so. Only you can see this conversation.</p>
+              </article>
+              <article class="step" aria-labelledby="step-2">
+                <p class="story-n">step two</p>
+                <h3 id="step-2">Put it on the board, not on display</h3>
+                <p>When you're ready, Ember drafts an anonymous card from the conversation. You approve every word, pick what you're hoping for, and choose who sees it: the whole board, or only the people Ember introduces.</p>
+                <p class="fine"><svg aria-hidden="true"><use href="#i-mask"/></svg>No names. No photos. Only the thought.</p>
+              </article>
+              <article class="step" aria-labelledby="step-3">
+                <p class="story-n">step three</p>
+                <h3 id="step-3">A chat only opens if you both say yes</h3>
+                <p>When a card lands with you, say how you're reaching out: I relate, I can listen, I'm open to friendship. Or let Ember suggest someone whose card shares real common ground, and show you why.</p>
+                <p class="fine"><svg aria-hidden="true"><use href="#i-yes"/></svg>Declining is invisible. And if you'd each already reached for the other, the chat simply opens.</p>
+              </article>
+              <article class="step" aria-labelledby="step-4">
+                <p class="story-n">step four</p>
+                <h3 id="step-4">Still anonymous. Only the words change.</h3>
+                <p>A private chat opens under an alias that belongs to that one conversation, with photos, voice notes, replies and read receipts. Nobody in the chat ever sees who you are.</p>
+                <p class="fine"><svg aria-hidden="true"><use href="#i-heart"/></svg>Give them a private nickname if it helps. Only you will ever see it.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="story-phone">
+            <div class="story-halo" aria-hidden="true"></div>
+            <div class="device">
+              <div class="story-stack">
+                <div class="story-face on"><img src="assets/app/web/companion-400.webp" srcset="assets/app/web/companion-400.webp 400w, assets/app/web/companion-800.webp 800w" sizes="(max-width: 900px) 54vw, 290px" width="393" height="852" loading="lazy" decoding="async" alt="A private conversation with Ember about moving to a new city, marked “Private · only you can see this”. Ember offers to reflect back what it is hearing."></div>
+                <div class="story-face"><img src="assets/app/web/compose-400.webp" srcset="assets/app/web/compose-400.webp 400w, assets/app/web/compose-800.webp 800w" sizes="(max-width: 900px) 54vw, 290px" width="393" height="852" loading="lazy" decoding="async" alt="The card composer: “Ember drafted this for you, every word is yours to change.” The card “New city, still a stranger”, with Listed and Unlisted as the choices for who sees it."></div>
+                <div class="story-face"><img src="assets/app/web/request-400.webp" srcset="assets/app/web/request-400.webp 400w, assets/app/web/request-800.webp 800w" sizes="(max-width: 900px) 54vw, 290px" width="393" height="852" loading="lazy" decoding="async" alt="The reach-out sheet: “How would you like to reach out? No likes, no swiping, just an honest way in.” A short message, the choice “I relate”, and “Send request anonymously”."></div>
+                <div class="story-face"><img src="assets/app/web/anon-chat-400.webp" srcset="assets/app/web/anon-chat-400.webp 400w, assets/app/web/anon-chat-800.webp 800w" sizes="(max-width: 900px) 54vw, 290px" width="393" height="852" loading="lazy" decoding="async" alt="An anonymous chat with someone called Soft Harbor, which began with their request on the card “New city, still a stranger”."></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= NOT ================= -->
-  <section class="sec">
+  <!-- ============================ PRIVACY ============================= -->
+  <section class="sec privacy-sec" id="privacy" aria-labelledby="privacy-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
     <div class="wrap">
-      <p class="kicker rv">In plain words</p>
-      <h2 class="rv">What Ember is not.</h2>
+      <div class="sec-head center">
+        <h2 id="privacy-title" class="rv">Anonymous means <em>anonymous.</em></h2>
+        <p class="sec-lede rv rv-2">Nobody on Ember ever sees your name, your photo or a profile. Only the words you choose to share.</p>
+      </div>
+      <ul class="promises">
+        <li class="rv"><span class="p-icon" aria-hidden="true"><svg><use href="#i-mask"/></svg></span><b>No profile to keep up</b><span>No photos, no bio, no follower count.</span></li>
+        <li class="rv rv-2"><span class="p-icon" aria-hidden="true"><svg><use href="#i-lock"/></svg></span><b>A new name in every chat</b><span>An alias that belongs to that one conversation.</span></li>
+        <li class="rv rv-3"><span class="p-icon" aria-hidden="true"><svg><use href="#i-yes"/></svg></span><b>Both of you say yes</b><span>A chat needs both of you, and a no is never shown.</span></li>
+        <li class="rv rv-4"><span class="p-icon" aria-hidden="true"><svg><use href="#i-trash"/></svg></span><b>Yours to delete, any time</b><span>Never sold, and never used to train AI.</span></li>
+      </ul>
+      <p class="policy-link rv"><a href="legal.html">Read our policies, in short</a></p>
+    </div>
+  </section>
+
+  <!-- ============================ IS NOT ============================== -->
+  <section class="sec not-sec" aria-labelledby="not-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
+    <div class="wrap">
+      <h2 id="not-title" class="rv">What Ember <em>is not.</em></h2>
       <div class="nots">
-        <div class="not rv"><h3>Not a dating app</h3><p>Romance can happen here, but it's never the point. There's nothing to swipe, no matches to win, and no game to play.</p></div>
-        <div class="not rv"><h3>Not a social network</h3><p>No followers, no feed to perform for, no numbers going up. A card is a message in a bottle, not a post.</p></div>
-        <div class="not rv"><h3>Not therapy</h3><p>Ember is real people plus a thoughtful companion — not medical care or a crisis line. If you're in danger, please reach real help first. We link it below.</p></div>
+        <div class="not rv"><h3>Not a dating app</h3><p>There's nothing to swipe, no matches to win, no game to play. A card can only ask for or offer support, friendship, or a point of view.</p></div>
+        <div class="not rv rv-2"><h3>Not a social network</h3><p>No followers, no public profile, no feed to perform for. A card can show how many people relate, never who.</p></div>
+        <div class="not rv rv-3"><h3>Support, not treatment</h3><p>Ember is a place to talk and feel heard. It isn't therapy, medical care or an emergency service. If you're in danger, <a href="#safety">please reach real help first</a>.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= FAQ ================= -->
-  <section class="sec" id="faq">
-    <div class="wrap">
-      <p class="kicker rv" style="text-align:center">Questions</p>
-      <h2 class="rv" style="text-align:center">Fair things to ask.</h2>
+  <!-- ============================== FAQ =============================== -->
+  <section class="sec faq-sec" id="faq" aria-labelledby="faq-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
+    <div class="wrap faq-wrap">
+      <h2 id="faq-title" class="rv">Fair things <em>to ask.</em></h2>
       <div class="faq rv">
         <details>
-          <summary>Is Ember a dating app?</summary>
-          <div class="a"><p>No. Ember is for being understood — support, friendship, late-night company, and sometimes more, if two people choose it. There's no swiping and no match score. Romance is one possible outcome, never the product.</p></div>
+          <summary>Am I talking to a person or an AI?</summary>
+          <div class="a"><p>Both, in that order. Ember itself is an AI, and honest about what it is. It reads what you write to sense how you feel, which means it can also get things wrong.</p><p>The people are the other half. When you post a card or accept a connection, you're talking to a real human being, anonymously. Ember never pretends to be one of them.</p></div>
         </details>
         <details>
-          <summary>Do I ever have to reveal who I am?</summary>
-          <div class="a"><p>Never. You talk under a generated alias, and revealing anything about yourself is a choice both people make together. Staying anonymous forever is a completely valid way to use Ember.</p></div>
+          <summary>Can I stay anonymous the whole way through?</summary>
+          <div class="a"><p>Yes, and so does everyone else. No identity is ever recorded or revealed in a conversation, and you talk under an alias that belongs to that one conversation. Not sharing names, contact details or location, and not asking anyone for theirs, is part of using Ember. That rule is what makes people honest here.</p><p>If it helps, you can give someone a private nickname that only you ever see.</p></div>
+        </details>
+        <details>
+          <summary>Is Ember a dating app?</summary>
+          <div class="a"><p>No. The only things a card can ask for or offer are support, friendship, or a point of view. There's no romance option, no photo, no swipe and no match score. Nothing in Ember is built to produce a date.</p></div>
         </details>
         <details>
           <summary>How does matching work?</summary>
-          <div class="a"><p>Ember quietly looks for two people whose cards share real common ground and suggests a connection to both — with the honest reason why, never a score. A chat opens only if both say yes. Matching is on by default and can be switched off in settings.</p></div>
+          <div class="a"><p>Ember asks once, at the start, and you can switch suggestions off any time without losing Ember.</p><p>While it's on, Ember uses your cards and what it has understood from talking with you, never your chats with other people, and when two people share real common ground it suggests the pair to both, with the honest reason why. A chat only ever opens if you both say yes. “Not now” is never shown to the other person; it just rests that pairing for a week. And you can always ask a person to review a match.</p></div>
         </details>
         <details>
-          <summary>Is my data safe?</summary>
-          <div class="a"><p>Your account is verified and secure, communication is encrypted in transit, and none of your identity is ever shown to other users. You control how your information is used — including any AI processing — and you can delete your cards, chats, account, and data whenever you choose.</p></div>
+          <summary>What if I don't want a whole conversation?</summary>
+          <div class="a"><p>Then don't have one. You can leave a few words under someone's card instead, under an alias that exists only on that card, or just tap the heart to say you relate. They see the count, never who. Sometimes that's the whole thing somebody needed.</p></div>
         </details>
         <details>
           <summary>Is Ember free?</summary>
-          <div class="a"><p>Joining the early-access list is free, and we'll be clear about pricing before launch. No surprises.</p></div>
+          <div class="a"><p>Yes. Talking to Ember, posting cards and having real conversations are all free. There's also an optional upgrade, Ember Pro, for people who'd like more room. Help in a crisis is never behind a paywall.</p></div>
         </details>
         <details>
-          <summary>What if I'm going through a crisis right now?</summary>
-          <div class="a"><p>Ember is peer connection and a companion, not an emergency service. If you're in danger or thinking about harming yourself, please call your local emergency number, or find a helpline for your country at <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>. Real people are ready to help, right now.</p></div>
+          <summary>Is my data safe?</summary>
+          <div class="a"><p>We never use what you write to train AI models, and your data is never sold. Your conversations are stored and processed in the EU, messages are deleted automatically after 90 days, and you can delete your account and your data whenever you like.</p><p>One honest note on the word anonymous: to other people, you are fully anonymous. To the service, your account exists, the way any account does. We'd rather say that plainly.</p><p><a href="legal.html">Our policies, in short</a> · <a href="privacy.html">the full Privacy Policy</a></p></div>
+        </details>
+        <details>
+          <summary>When can I download Ember?</summary>
+          <div class="a"><p data-launch="Now, free on {where}. The store links are at the bottom of this page.">Soon, on iPhone and Android. Leave your email below and we'll write when early access opens.</p></div>
+        </details>
+        <details id="safety">
+          <summary>What if I'm in a crisis right now?</summary>
+          <div class="a"><p>Ember is support, not treatment. It isn't therapy, medical care or an emergency service. If you're in danger or thinking about harming yourself, please get help now: call your local emergency number (112 across the EU), or find a helpline for your country at <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a>. Ember will still be here afterwards.</p></div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- ================= ACCESS ================= -->
-  <section class="access" id="access">
-    <div class="wrap inner">
-      <div class="orb" aria-hidden="true"></div>
-      <h2 class="rv">Be one of the first to be heard.</h2>
-      <p class="sub rv rv2">Leave your email and we'll write to you — once — when early access opens.</p>
-      <form id="signup" class="rv rv2" method="post" action="#access" novalidate>
+  <!-- ========================== EARLY ACCESS ========================== -->
+  <section class="access" id="access" aria-labelledby="access-title">
+    <div class="flourish" aria-hidden="true"><i></i></div>
+    <div class="wrap access-inner">
+      <span class="orb breathe access-orb" aria-hidden="true"></span>
+      <h2 id="access-title" class="rv" data-launch="Your private space <em>is ready.</em>">Your private space is <em>almost ready.</em></h2>
+      <p class="access-sub rv rv-2" data-launch="Free on {where}. Get it from your store below.">Leave your email and we'll write when early access opens. Nothing else, and nothing to anyone else.</p>
+      <!-- Signups go to deploy/signups/ on the web server, which adds each one
+           to a CSV there. Without an https:// action the page says the list isn't open yet. -->
+      <form id="signup" class="rv rv-2" method="post" action="https://emberconnections.com/api/signup">
+        <label class="field-label" for="email">Your email</label>
         <div class="frow">
-          <input id="email" name="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email address" aria-describedby="msg" required>
-          <button type="submit" class="btn btn-fire">Get early access</button>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+          <button type="submit" class="btn btn-primary">Get early access</button>
         </div>
-        <div class="agree">
-          <input id="agree" type="checkbox" required aria-labelledby="agree-text">
-          <span id="agree-text"><label for="agree">I agree to the</label> <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
-        </div>
-        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <label class="agree">
+          <input id="agree" name="agree" type="checkbox" required>
+          <span>Email me when early access opens. I've read <a href="website.html" target="_blank" rel="noopener">how my email is handled</a>.</span>
+        </label>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
       </form>
-      <div class="stores">
-        <span class="store">
-          <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-          <span class="s"><i>Coming soon</i><b>App Store</b></span>
-        </span>
-        <span class="store">
-          <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
-          <span class="s"><i>Coming soon</i><b>Google Play</b></span>
-        </span>
+      <div class="stores stores-center" data-stores>
+        <span class="store" data-store="apple"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Coming soon</small>App Store</span></span>
+        <span class="store" data-store="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Coming soon</small>Google Play</span></span>
       </div>
-      <p class="store-note">The apps aren't out yet. The form above is the way in.</p>
-      <p class="safety">Ember is not an emergency service. If you're in danger right now, call your local emergency number or visit <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</p>
+      <p class="fine store-note">The apps aren't out yet. Both badges above lead to this list.</p>
+      <p class="safety">Ember is not an emergency service. If you're in danger right now, call your local emergency number (112 across the EU) or find a helpline for your country at <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a>.</p>
     </div>
   </section>
 
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="#top"><span class="orb" aria-hidden="true" style="width:20px;height:20px"></span><b>Ember</b></a>
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="brand" href="#top"><span class="orb" aria-hidden="true"></span><span>Ember</span></a>
     <nav aria-label="Footer">
-      <a href="#what">What it is</a>
       <a href="#how">How it works</a>
-      <a href="privacy.html">Privacy</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms</a>
+      <a href="legal.html">Policies in short</a>
+      <a href="website.html">This website</a>
     </nav>
-    <p class="tag">A small, steady, warm light in the dark. © 2026 Ember.</p>
+    <p class="foot-tag">Made for honest, anonymous connection. © 2026 Ember.</p>
+    <button type="button" class="motion-toggle" aria-pressed="false" hidden>Pause animations</button>
   </div>
 </footer>
 
 <script>
-  /* ---- SET THESE TWO AND THE SIGNUP WORKS ----
-     FORM_ENDPOINT : a form URL (for example from Formspree) that receives the email.
-     CONTACT_EMAIL : the address shown on the Privacy and Terms pages. */
-  window.EMBER_CONFIG = { FORM_ENDPOINT: "", CONTACT_EMAIL: "" };
+  /* ---- SITE CONFIG ----
+     The early-access endpoint lives in the #signup form's action attribute.
+     APP_STORE_URL / PLAY_URL : set at launch. Each badge then becomes a real
+                     download link and the CTAs read "Download Ember". */
+  window.EMBER_CONFIG = { APP_STORE_URL: "", PLAY_URL: "" };
 </script>
-<script>
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* header background on scroll */
-  var hd = document.getElementById('hd');
-  function onScroll(){ hd.classList.toggle('solid', scrollY > 24); }
-  addEventListener('scroll', onScroll, {passive:true}); onScroll();
-
-  /* reveal on scroll (also drives chat-bubble stagger via .chat containers) */
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, {threshold:.2, rootMargin:'0px 0px -8% 0px'});
-  document.querySelectorAll('.rv, .chat').forEach(function(el){ io.observe(el); });
-
-  /* ambient ember sparks in the hero */
-  var cv = document.getElementById('sparks');
-  if (cv && !reduce){
-    var cx = cv.getContext('2d'), W, H, dpr, P = [], N = 46, running = true;
-    function size(){
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.offsetWidth; H = cv.offsetHeight;
-      cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr,0,0,dpr,0,0);
-    }
-    function spawn(p, first){
-      p.x = Math.random()*W;
-      p.y = first ? Math.random()*H : H + 10;
-      p.r = .8 + Math.random()*1.8;
-      p.v = .18 + Math.random()*.5;
-      p.sway = .4 + Math.random()*1.2;
-      p.ph = Math.random()*6.28;
-      p.warm = Math.random();
-      p.tw = .5 + Math.random()*.5;
-    }
-    function build(){ P = []; for (var i=0;i<N;i++){ var p={}; spawn(p,true); P.push(p); } }
-    var t = 0, rafId = 0, last = 0;
-    function tick(ts){
-      if (!running) return;
-      if (last) t += Math.min((ts - last) / 1000, .033);
-      last = ts;
-      cx.clearRect(0,0,W,H);
-      for (var i=0;i<P.length;i++){
-        var p = P[i];
-        p.y -= p.v; p.x += Math.sin(t*p.sway + p.ph)*.22;
-        if (p.y < -12) spawn(p);
-        var a = (0.10 + 0.16*Math.abs(Math.sin(t*p.tw + p.ph))) * Math.min(1,(H-p.y)/120+1);
-        var g = cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
-        var col = p.warm > .5 ? '255,150,70' : '255,190,120';
-        g.addColorStop(0,'rgba('+col+','+a+')'); g.addColorStop(1,'rgba('+col+',0)');
-        cx.fillStyle = g;
-        cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,6.29); cx.fill();
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    size(); build(); rafId = requestAnimationFrame(tick);
-    if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
-    else addEventListener('resize', size);
-    document.addEventListener('visibilitychange', function(){
-      cancelAnimationFrame(rafId);
-      running = !document.hidden;
-      if (running){ last = 0; rafId = requestAnimationFrame(tick); }
-    });
-  }
-
-  /* signup form */
-  var f = document.getElementById('signup'),
-      em = document.getElementById('email'),
-      ag = document.getElementById('agree'),
-      msg = document.getElementById('msg'),
-      connected = !!((window.EMBER_CONFIG || {}).FORM_ENDPOINT);
-  if (!connected) {
-    console.warn('Ember: EMBER_CONFIG.FORM_ENDPOINT is empty — signups will not be recorded');
-    f.querySelector('button[type="submit"]').disabled = true;
-    msg.textContent = 'The list opens very soon. Check back in a day or two.';
-  }
-  f.addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var v = (em.value || '').trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) {
-      msg.textContent = 'Please enter a valid email.';
-      em.setAttribute('aria-invalid','true'); em.focus(); return;
-    }
-    em.removeAttribute('aria-invalid');
-    if (!ag.checked) { msg.textContent = 'Please agree to the Terms and Privacy Policy.'; return; }
-    var url = (window.EMBER_CONFIG || {}).FORM_ENDPOINT;
-    if (!url) { msg.textContent = 'The list opens very soon. Check back in a day or two.'; return; }
-    msg.textContent = 'Sending…';
-    fetch(url, { method:'POST', headers:{'Accept':'application/json'}, body:new FormData(f) })
-      .then(function(r){
-        msg.textContent = r.ok
-          ? 'Thank you. We will email you when early access opens.'
-          : 'Something went wrong. Please try again later.';
-        if (r.ok) f.reset();
-      })
-      .catch(function(){ msg.textContent = 'Something went wrong. Please try again later.'; });
-  });
-})();
-</script>
+<script src="js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

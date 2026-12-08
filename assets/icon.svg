@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Ember app icon">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="78%">
+      <stop offset="0%" stop-color="#2c241c"></stop>
+      <stop offset="52%" stop-color="#211a14"></stop>
+      <stop offset="100%" stop-color="#15100c"></stop>
+    </radialGradient>
+    <radialGradient id="bloom" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8943f" stop-opacity="0.55"></stop>
+      <stop offset="42%" stop-color="#cf5f2e" stop-opacity="0.22"></stop>
+      <stop offset="100%" stop-color="#cf5f2e" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="#f7d489"></stop>
+      <stop offset="30%" stop-color="#f0b25c"></stop>
+      <stop offset="62%" stop-color="#e8943f"></stop>
+      <stop offset="100%" stop-color="#c4562a"></stop>
+    </radialGradient>
+    <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4e0" stop-opacity="0.95"></stop>
+      <stop offset="100%" stop-color="#fff4e0" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"></rect>
+  <circle cx="512" cy="512" r="430" fill="url(#bloom)"></circle>
+  <circle cx="512" cy="512" r="228" fill="url(#core)"></circle>
+  <ellipse cx="470" cy="452" rx="150" ry="128" fill="url(#spark)"></ellipse>
+</svg>

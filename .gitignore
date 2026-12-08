@@ -1,3 +1,15 @@
 _engine.txt
 .DS_Store
 Thumbs.db
+
+# rendered media: large, and reproducible from promo/reel.html
+*.mp4
+
+# python
+__pycache__/
+
+# deploy package (tools/deploy.ps1)
+ember-site.tgz
+
+# signups pulled down from the server: personal data, never commit
+signups*.csv

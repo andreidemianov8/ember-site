@@ -1,0 +1,30 @@
+# Early-access signups for emberconnections.com (README, "Signups").
+# Install: /etc/systemd/system/ember-signups.service + /opt/ember-signups/ember_signups.py
+[Unit]
+Description=Ember early-access signups
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/ember-signups/ember_signups.py
+Environment=EMBER_SIGNUPS_CSV=/var/lib/ember-signups/signups.csv
+Environment=EMBER_SIGNUPS_PORT=8090
+Restart=on-failure
+
+# its own throwaway user; the CSV is readable by root and nobody else
+DynamicUser=yes
+StateDirectory=ember-signups
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
